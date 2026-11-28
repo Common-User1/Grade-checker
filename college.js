@@ -7,8 +7,8 @@ let students = [];
 let sortColumn = "";
 let sortDirection = "asc";
 
-// Index of the student being edited (-1 means not editing)
-let editingIndex = -1;
+// ID of the student being edited (empty means not editing)
+let editingId = "";
 
 // Add a new subject row
 function addSubjectRow() {
@@ -138,17 +138,26 @@ function saveStudent() {
   let now = nowIso();
   let message = "Student saved.";
 
-  if (editingIndex === -1) {
+  if (editingId === "") {
     student.id = createId();
     student.createdAt = now;
     student.updatedAt = now;
     students.push(student);
   } else {
-    let old = students[editingIndex];
+    let index = findRecordIndex(students, editingId);
+
+    if (index === -1) {
+      let result = document.getElementById("result");
+      result.innerHTML = "Error: this student could not be found. It may have been deleted.";
+      result.className = "failed";
+      return;
+    }
+
+    let old = students[index];
     student.id = old.id;
     student.createdAt = old.createdAt;
     student.updatedAt = now;
-    students[editingIndex] = student;
+    students[index] = student;
     message = "Student updated.";
   }
 
@@ -179,7 +188,7 @@ function clearAll() {
 
 // Go back to normal mode (not editing)
 function stopEditing() {
-  editingIndex = -1;
+  editingId = "";
   document.getElementById("saveBtn").textContent = "Save Student";
   document.getElementById("cancelEditBtn").classList.add("hidden");
 }
@@ -230,11 +239,11 @@ function showStudents() {
       '<button type="button" class="delete-btn">Delete</button></td>';
 
     row.querySelector(".edit-btn").addEventListener("click", function () {
-      editStudent(i);
+      editStudent(s.id);
     });
 
     row.querySelector(".delete-btn").addEventListener("click", function () {
-      deleteStudent(i);
+      deleteStudent(s.id);
     });
 
     body.appendChild(row);
@@ -362,7 +371,7 @@ function showSummary() {
 
 // Sort the students list by a column
 function sortStudents(column) {
-  if (editingIndex !== -1) {
+  if (editingId !== "") {
     clearAll();
   }
 
@@ -427,9 +436,15 @@ function showArrows() {
 }
 
 // Delete one student from the list
-function deleteStudent(index) {
-  if (editingIndex !== -1) {
+function deleteStudent(id) {
+  if (editingId !== "") {
     clearAll();
+  }
+
+  let index = findRecordIndex(students, id);
+
+  if (index === -1) {
+    return;
   }
 
   students.splice(index, 1);
@@ -438,7 +453,13 @@ function deleteStudent(index) {
 }
 
 // Load a saved student into the form so it can be edited
-function editStudent(index) {
+function editStudent(id) {
+  let index = findRecordIndex(students, id);
+
+  if (index === -1) {
+    return;
+  }
+
   let s = students[index];
 
   if (!s.subjectData || s.subjectData.length === 0 || s.subjectData[0].midterm === undefined) {
@@ -446,7 +467,7 @@ function editStudent(index) {
     return;
   }
 
-  editingIndex = index;
+  editingId = id;
 
   document.getElementById("studentName").value = s.name;
   document.getElementById("subjects").innerHTML = "";
@@ -474,7 +495,7 @@ function editStudent(index) {
 // Delete all saved students
 function clearStudents() {
   if (confirm("Delete all saved students?")) {
-    if (editingIndex !== -1) {
+    if (editingId !== "") {
       clearAll();
     }
 

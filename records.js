@@ -35,3 +35,14 @@ function loadRecords() {
 function saveRecords(records) {
   localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
 }
+
+// Find the position of a record in a list using its ID. Gives -1 if it is not found.
+function findRecordIndex(records, id) {
+  for (let i = 0; i < records.length; i++) {
+    if (records[i].id === id) {
+      return i;
+    }
+  }
+
+  return -1;
+}
