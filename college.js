@@ -135,11 +135,19 @@ function saveStudent() {
     return;
   }
 
+  let now = nowIso();
   let message = "Student saved.";
 
   if (editingIndex === -1) {
+    student.id = createId();
+    student.createdAt = now;
+    student.updatedAt = now;
     students.push(student);
   } else {
+    let old = students[editingIndex];
+    student.id = old.id;
+    student.createdAt = old.createdAt;
+    student.updatedAt = now;
     students[editingIndex] = student;
     message = "Student updated.";
   }
@@ -279,6 +287,33 @@ function loadFromStorage() {
     let result = document.getElementById("result");
     result.innerHTML = "Warning: the saved students could not be read, so the list starts empty.";
     result.className = "failed";
+  }
+}
+
+// Give old records an ID and dates if they do not have them yet
+function addMissingFields() {
+  let changed = false;
+  let now = nowIso();
+
+  for (let i = 0; i < students.length; i++) {
+    if (!students[i].id) {
+      students[i].id = createId();
+      changed = true;
+    }
+
+    if (!students[i].createdAt) {
+      students[i].createdAt = now;
+      changed = true;
+    }
+
+    if (!students[i].updatedAt) {
+      students[i].updatedAt = students[i].createdAt;
+      changed = true;
+    }
+  }
+
+  if (changed) {
+    saveToStorage();
   }
 }
 
@@ -462,6 +497,7 @@ addSubjectRow();
 
 // Load and show the saved students
 loadFromStorage();
+addMissingFields();
 showStudents();
 
 document.getElementById("clearStudentsBtn").addEventListener("click", clearStudents);
