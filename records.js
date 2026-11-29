@@ -46,3 +46,79 @@ function findRecordIndex(records, id) {
 
   return -1;
 }
+
+// Names of the old places where students were saved, and a note that the move was done
+const OLD_HIGH_SCHOOL_KEY = "students_hs";
+const OLD_COLLEGE_KEY = "students";
+const MIGRATED_KEY = "gradeRecordsMigrated";
+
+// Read an old list from the browser. Gives an empty list if it is missing or damaged.
+function readOldList(key) {
+  let saved = localStorage.getItem(key);
+
+  if (saved === null) {
+    return [];
+  }
+
+  try {
+    let data = JSON.parse(saved);
+
+    if (Array.isArray(data)) {
+      return data;
+    }
+  } catch (error) {
+    // The old data is damaged, so we skip it
+  }
+
+  return [];
+}
+
+// Make one list from the records already in the new list plus the old High School
+// and College lists. This only builds the list. It does not save anything.
+function buildMergedRecords() {
+  let merged = loadRecords();
+  let now = nowIso();
+
+  let groups = [
+    { list: readOldList(OLD_HIGH_SCHOOL_KEY), level: "highschool" },
+    { list: readOldList(OLD_COLLEGE_KEY), level: "college" }
+  ];
+
+  for (let g = 0; g < groups.length; g++) {
+    for (let i = 0; i < groups[g].list.length; i++) {
+      let record = groups[g].list[i];
+
+      if (!record.id) {
+        record.id = createId();
+      }
+
+      if (!record.createdAt) {
+        record.createdAt = now;
+      }
+
+      if (!record.updatedAt) {
+        record.updatedAt = record.createdAt;
+      }
+
+      record.level = groups[g].level;
+
+      if (findRecordIndex(merged, record.id) === -1) {
+        merged.push(record);
+      }
+    }
+  }
+
+  return merged;
+}
+
+// Move the old saved students into the new list. The old data stays in the browser
+// as a backup. This runs only once.
+function migrateOldRecords() {
+  if (localStorage.getItem(MIGRATED_KEY) === "yes") {
+    return;
+  }
+
+  let merged = buildMergedRecords();
+  saveRecords(merged);
+  localStorage.setItem(MIGRATED_KEY, "yes");
+}
