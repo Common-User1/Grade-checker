@@ -1,6 +1,12 @@
 // College script: connects the page to the grade functions
 
-// List of saved students
+// This page works with College records only
+const LEVEL = "college";
+
+// All saved records (High School and College)
+let allRecords = [];
+
+// The College records only (a part of allRecords), in the order shown on the page
 let students = [];
 
 // Current sort column and direction
@@ -140,11 +146,12 @@ function saveStudent() {
 
   if (editingId === "") {
     student.id = createId();
+    student.level = LEVEL;
     student.createdAt = now;
     student.updatedAt = now;
-    students.push(student);
+    allRecords.push(student);
   } else {
-    let index = findRecordIndex(students, editingId);
+    let index = findRecordIndex(allRecords, editingId);
 
     if (index === -1) {
       let result = document.getElementById("result");
@@ -153,15 +160,17 @@ function saveStudent() {
       return;
     }
 
-    let old = students[index];
+    let old = allRecords[index];
     student.id = old.id;
+    student.level = LEVEL;
     student.createdAt = old.createdAt;
     student.updatedAt = now;
-    students[index] = student;
+    allRecords[index] = student;
     message = "Student updated.";
   }
 
   saveToStorage();
+  refreshStudents();
   clearAll();
   showStudents();
 
@@ -269,61 +278,34 @@ function matchesFilter(student) {
   return nameMatches && remarkMatches;
 }
 
-// Save the students list in the browser
+// Save all records in the browser
 function saveToStorage() {
-  localStorage.setItem("students", JSON.stringify(students));
+  saveRecords(allRecords);
 }
 
-// Load the saved students when the page opens
+// Keep only the College records in the students list, in the current sort order
+function refreshStudents() {
+  students = allRecords.filter(function (record) {
+    return record.level === LEVEL;
+  });
+
+  applySort();
+}
+
+// Load the saved records when the page opens
 function loadFromStorage() {
-  let saved = localStorage.getItem("students");
-
-  if (saved === null) {
-    return;
-  }
-
   try {
-    let data = JSON.parse(saved);
-
-    if (!Array.isArray(data)) {
-      throw new Error("Saved data is not a list");
-    }
-
-    students = data;
+    migrateOldRecords(LEVEL);
+    allRecords = loadRecords();
   } catch (error) {
-    students = [];
+    allRecords = [];
 
     let result = document.getElementById("result");
     result.innerHTML = "Warning: the saved students could not be read, so the list starts empty.";
     result.className = "failed";
   }
-}
 
-// Give old records an ID and dates if they do not have them yet
-function addMissingFields() {
-  let changed = false;
-  let now = nowIso();
-
-  for (let i = 0; i < students.length; i++) {
-    if (!students[i].id) {
-      students[i].id = createId();
-      changed = true;
-    }
-
-    if (!students[i].createdAt) {
-      students[i].createdAt = now;
-      changed = true;
-    }
-
-    if (!students[i].updatedAt) {
-      students[i].updatedAt = students[i].createdAt;
-      changed = true;
-    }
-  }
-
-  if (changed) {
-    saveToStorage();
-  }
+  refreshStudents();
 }
 
 // Show the class summary
@@ -369,28 +351,17 @@ function showSummary() {
   document.getElementById("topStudent").textContent = topName;
 }
 
-// Sort the students list by a column
-function sortStudents(column) {
-  if (editingId !== "") {
-    clearAll();
-  }
-
-  if (sortColumn === column) {
-    if (sortDirection === "asc") {
-      sortDirection = "desc";
-    } else {
-      sortDirection = "asc";
-    }
-  } else {
-    sortColumn = column;
-    sortDirection = "asc";
+// Sort the students list by the current column and direction
+function applySort() {
+  if (sortColumn === "") {
+    return;
   }
 
   students.sort(function (a, b) {
-    let first = a[column];
-    let second = b[column];
+    let first = a[sortColumn];
+    let second = b[sortColumn];
 
-    if (column === "average" || column === "midtermGwa" || column === "finalGwa") {
+    if (sortColumn === "average" || sortColumn === "midtermGwa" || sortColumn === "finalGwa") {
       first = Number(first) || 0;
       second = Number(second) || 0;
     } else {
@@ -411,7 +382,26 @@ function sortStudents(column) {
 
     return order;
   });
+}
 
+// Sort the students list by a column. Click the same column again to reverse the order.
+function sortStudents(column) {
+  if (editingId !== "") {
+    clearAll();
+  }
+
+  if (sortColumn === column) {
+    if (sortDirection === "asc") {
+      sortDirection = "desc";
+    } else {
+      sortDirection = "asc";
+    }
+  } else {
+    sortColumn = column;
+    sortDirection = "asc";
+  }
+
+  applySort();
   showStudents();
   showArrows();
 }
@@ -441,14 +431,15 @@ function deleteStudent(id) {
     clearAll();
   }
 
-  let index = findRecordIndex(students, id);
+  let index = findRecordIndex(allRecords, id);
 
   if (index === -1) {
     return;
   }
 
-  students.splice(index, 1);
+  allRecords.splice(index, 1);
   saveToStorage();
+  refreshStudents();
   showStudents();
 }
 
@@ -492,15 +483,19 @@ function editStudent(id) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// Delete all saved students
+// Delete all saved College students (High School students are not touched)
 function clearStudents() {
-  if (confirm("Delete all saved students?")) {
+  if (confirm("Delete all saved College students?")) {
     if (editingId !== "") {
       clearAll();
     }
 
-    students = [];
+    allRecords = allRecords.filter(function (record) {
+      return record.level !== LEVEL;
+    });
+
     saveToStorage();
+    refreshStudents();
     showStudents();
   }
 }
@@ -518,7 +513,6 @@ addSubjectRow();
 
 // Load and show the saved students
 loadFromStorage();
-addMissingFields();
 showStudents();
 
 document.getElementById("clearStudentsBtn").addEventListener("click", clearStudents);
