@@ -1,6 +1,12 @@
 // High School script: connects the page to the grade functions
 
-// List of saved students
+// This page works with High School records only
+const LEVEL = "highschool";
+
+// All saved records (High School and College)
+let allRecords = [];
+
+// The High School records only (a part of allRecords)
 let students = [];
 
 // ID of the student being edited (empty means not editing)
@@ -137,11 +143,12 @@ function saveStudent() {
 
   if (editingId === "") {
     student.id = createId();
+    student.level = LEVEL;
     student.createdAt = now;
     student.updatedAt = now;
-    students.push(student);
+    allRecords.push(student);
   } else {
-    let index = findRecordIndex(students, editingId);
+    let index = findRecordIndex(allRecords, editingId);
 
     if (index === -1) {
       let result = document.getElementById("result");
@@ -150,15 +157,17 @@ function saveStudent() {
       return;
     }
 
-    let old = students[index];
+    let old = allRecords[index];
     student.id = old.id;
+    student.level = LEVEL;
     student.createdAt = old.createdAt;
     student.updatedAt = now;
-    students[index] = student;
+    allRecords[index] = student;
     message = "Student updated.";
   }
 
   saveToStorage();
+  refreshStudents();
   clearAll();
   showStudents();
 
@@ -182,13 +191,6 @@ function clearAll() {
   let result = document.getElementById("result");
   result.innerHTML = "";
   result.className = "";
-}
-
-// Go back to normal mode (not editing)
-function stopEditing() {
-  editingId = "";
-  document.getElementById("saveBtn").textContent = "Save Student";
-  document.getElementById("cancelEditBtn").classList.add("hidden");
 }
 
 // Show all saved students in the table
@@ -268,61 +270,32 @@ function matchesFilter(student) {
   return nameMatches && levelMatches && filterMatches;
 }
 
-// Save the students list in the browser
+// Save all records in the browser
 function saveToStorage() {
-  localStorage.setItem("students_hs", JSON.stringify(students));
+  saveRecords(allRecords);
 }
 
-// Load the saved students when the page opens
+// Keep only the High School records in the students list
+function refreshStudents() {
+  students = allRecords.filter(function (record) {
+    return record.level === LEVEL;
+  });
+}
+
+// Load the saved records when the page opens
 function loadFromStorage() {
-  let saved = localStorage.getItem("students_hs");
-
-  if (saved === null) {
-    return;
-  }
-
   try {
-    let data = JSON.parse(saved);
-
-    if (!Array.isArray(data)) {
-      throw new Error("Saved data is not a list");
-    }
-
-    students = data;
+    migrateOldRecords(LEVEL);
+    allRecords = loadRecords();
   } catch (error) {
-    students = [];
+    allRecords = [];
 
     let result = document.getElementById("result");
     result.innerHTML = "Warning: the saved students could not be read, so the list starts empty.";
     result.className = "failed";
   }
-}
 
-// Give old records an ID and dates if they do not have them yet
-function addMissingFields() {
-  let changed = false;
-  let now = nowIso();
-
-  for (let i = 0; i < students.length; i++) {
-    if (!students[i].id) {
-      students[i].id = createId();
-      changed = true;
-    }
-
-    if (!students[i].createdAt) {
-      students[i].createdAt = now;
-      changed = true;
-    }
-
-    if (!students[i].updatedAt) {
-      students[i].updatedAt = students[i].createdAt;
-      changed = true;
-    }
-  }
-
-  if (changed) {
-    saveToStorage();
-  }
+  refreshStudents();
 }
 
 // Delete one student from the list
@@ -331,26 +304,31 @@ function deleteStudent(id) {
     clearAll();
   }
 
-  let index = findRecordIndex(students, id);
+  let index = findRecordIndex(allRecords, id);
 
   if (index === -1) {
     return;
   }
 
-  students.splice(index, 1);
+  allRecords.splice(index, 1);
   saveToStorage();
+  refreshStudents();
   showStudents();
 }
 
-// Delete all saved students
+// Delete all saved High School students (College students are not touched)
 function clearStudents() {
-  if (confirm("Delete all saved students?")) {
+  if (confirm("Delete all saved High School students?")) {
     if (editingId !== "") {
       clearAll();
     }
 
-    students = [];
+    allRecords = allRecords.filter(function (record) {
+      return record.level !== LEVEL;
+    });
+
     saveToStorage();
+    refreshStudents();
     showStudents();
   }
 }
@@ -393,6 +371,12 @@ function editStudent(id) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+// Go back to normal mode (not editing)
+function stopEditing() {
+  editingId = "";
+  document.getElementById("saveBtn").textContent = "Save Student";
+  document.getElementById("cancelEditBtn").classList.add("hidden");
+}
 
 // Show the class summary
 function showSummary() {
@@ -445,5 +429,4 @@ for (let i = 0; i < 5; i++) {
 
 // Load and show the saved students
 loadFromStorage();
-addMissingFields();
 showStudents();

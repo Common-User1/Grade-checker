@@ -47,10 +47,16 @@ function findRecordIndex(records, id) {
   return -1;
 }
 
-// Names of the old places where students were saved, and a note that the move was done
-const OLD_HIGH_SCHOOL_KEY = "students_hs";
-const OLD_COLLEGE_KEY = "students";
-const MIGRATED_KEY = "gradeRecordsMigrated";
+// Names of the old places where students were saved
+const OLD_KEYS = {
+  highschool: "students_hs",
+  college: "students"
+};
+
+// The note that says the old list of a level was already moved, for example "gradeRecordsMigrated_college"
+function migratedKey(level) {
+  return "gradeRecordsMigrated_" + level;
+}
 
 // Read an old list from the browser. Gives an empty list if it is missing or damaged.
 function readOldList(key) {
@@ -73,52 +79,46 @@ function readOldList(key) {
   return [];
 }
 
-// Make one list from the records already in the new list plus the old High School
-// and College lists. This only builds the list. It does not save anything.
-function buildMergedRecords() {
+// Make one list from the records already in the new list plus the old list of one level
+// ("highschool" or "college"). This only builds the list. It does not save anything.
+function buildMergedRecords(level) {
   let merged = loadRecords();
+  let oldList = readOldList(OLD_KEYS[level]);
   let now = nowIso();
 
-  let groups = [
-    { list: readOldList(OLD_HIGH_SCHOOL_KEY), level: "highschool" },
-    { list: readOldList(OLD_COLLEGE_KEY), level: "college" }
-  ];
+  for (let i = 0; i < oldList.length; i++) {
+    let record = oldList[i];
 
-  for (let g = 0; g < groups.length; g++) {
-    for (let i = 0; i < groups[g].list.length; i++) {
-      let record = groups[g].list[i];
+    if (!record.id) {
+      record.id = createId();
+    }
 
-      if (!record.id) {
-        record.id = createId();
-      }
+    if (!record.createdAt) {
+      record.createdAt = now;
+    }
 
-      if (!record.createdAt) {
-        record.createdAt = now;
-      }
+    if (!record.updatedAt) {
+      record.updatedAt = record.createdAt;
+    }
 
-      if (!record.updatedAt) {
-        record.updatedAt = record.createdAt;
-      }
+    record.level = level;
 
-      record.level = groups[g].level;
-
-      if (findRecordIndex(merged, record.id) === -1) {
-        merged.push(record);
-      }
+    if (findRecordIndex(merged, record.id) === -1) {
+      merged.push(record);
     }
   }
 
   return merged;
 }
 
-// Move the old saved students into the new list. The old data stays in the browser
-// as a backup. This runs only once.
-function migrateOldRecords() {
-  if (localStorage.getItem(MIGRATED_KEY) === "yes") {
+// Move the old saved students of one level into the new list. The old data stays in the
+// browser as a backup. This runs only once for each level.
+function migrateOldRecords(level) {
+  if (localStorage.getItem(migratedKey(level)) === "yes") {
     return;
   }
 
-  let merged = buildMergedRecords();
+  let merged = buildMergedRecords(level);
   saveRecords(merged);
-  localStorage.setItem(MIGRATED_KEY, "yes");
+  localStorage.setItem(migratedKey(level), "yes");
 }
