@@ -1,24 +1,16 @@
 // Dashboard script: shows how many students are saved for each level
 
-// Count the students saved in the browser
-function countSaved(key) {
-  let saved = localStorage.getItem(key);
+// Count the records of one level
+function countLevel(records, level) {
+  let count = 0;
 
-  if (saved === null) {
-    return 0;
-  }
-
-  try {
-    let data = JSON.parse(saved);
-
-    if (Array.isArray(data)) {
-      return data.length;
+  for (let i = 0; i < records.length; i++) {
+    if (records[i].level === level) {
+      count = count + 1;
     }
-  } catch (error) {
-    // The saved data is damaged, so we count it as empty
   }
 
-  return 0;
+  return count;
 }
 
 // Make the text, for example "1 student saved"
@@ -30,5 +22,21 @@ function savedText(count) {
   return count + " students saved";
 }
 
-document.getElementById("hsCount").textContent = savedText(countSaved("students_hs"));
-document.getElementById("collegeCount").textContent = savedText(countSaved("students"));
+let records = [];
+let damaged = false;
+
+try {
+  migrateOldRecords("highschool");
+  migrateOldRecords("college");
+  records = loadRecords();
+} catch (error) {
+  damaged = true;
+}
+
+if (damaged) {
+  document.getElementById("hsCount").textContent = "Saved data could not be read";
+  document.getElementById("collegeCount").textContent = "Saved data could not be read";
+} else {
+  document.getElementById("hsCount").textContent = savedText(countLevel(records, "highschool"));
+  document.getElementById("collegeCount").textContent = savedText(countLevel(records, "college"));
+}
