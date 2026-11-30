@@ -22,6 +22,20 @@ function savedText(count) {
   return count + " students saved";
 }
 
+// Show today's date, for example "Monday, November 30, 2026"
+function showToday() {
+  let today = new Date();
+
+  document.getElementById("today").textContent = today.toLocaleDateString("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric"
+  });
+}
+
+showToday();
+
 let records = [];
 let damaged = false;
 

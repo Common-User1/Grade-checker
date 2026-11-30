@@ -250,6 +250,11 @@ body.page-college {
   color: var(--text-muted);
 }
 
+.page-head .page-date {
+  margin: 0 0 6px;
+  font-size: var(--fs-label);
+}
+
 .card {
   margin-bottom: 24px;
   padding: 24px;
