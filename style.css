@@ -686,6 +686,55 @@ td:last-child {
   font-size: var(--fs-label-sm);
 }
 
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background-color: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-size: var(--fs-label);
+  font-weight: 500;
+}
+
+.stat-number {
+  font-size: var(--fs-title);
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-note {
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+}
+
+.stat-card:nth-child(3) .stat-number {
+  color: var(--pass);
+}
+
+.stat-card:nth-child(4) .stat-number {
+  color: var(--fail);
+}
+
+@media (max-width: 960px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 /* ---------- Tablet and phone ---------- */
 /* Tablet: 960px and below. Phone: 720px and below. */
 @media (max-width: 960px) {
