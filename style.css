@@ -552,6 +552,10 @@ button:disabled {
   border-radius: var(--radius-lg);
 }
 
+.card > .table-wrap:last-child {
+  margin-bottom: 0;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
