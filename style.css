@@ -468,23 +468,6 @@ button:disabled {
   display: none;
 }
 
-.button-link {
-  min-height: var(--control-h);
-  padding: 8px 14px;
-  display: inline-flex;
-  align-items: center;
-  color: var(--on-primary);
-  background-color: var(--primary);
-  border-radius: var(--radius);
-  font-size: var(--fs-label);
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.button-link:hover {
-  background-color: var(--primary-hover);
-}
-
 /* ---------- Result ---------- */
 #result {
   margin-top: 24px;
@@ -649,36 +632,52 @@ td:last-child {
 }
 
 /* ---------- Dashboard ---------- */
+.quick-actions {
+  margin-bottom: 28px;
+}
+
+.section-title {
+  margin-bottom: 12px;
+}
+
 .choices {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 24px;
+  gap: 16px;
 }
 
-.choice {
-  margin-bottom: 0;
+.action-card {
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
+  gap: 6px;
+  color: var(--text);
+  background-color: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  text-decoration: none;
 }
 
-.choice ul {
-  margin: 0 0 24px;
-  padding-left: 18px;
+.action-card:hover {
+  border-color: var(--primary);
 }
 
-.choice li {
-  margin-bottom: 6px;
+.action-title {
+  font-size: var(--fs-card);
+  font-weight: 600;
 }
 
-.choice-meta {
-  margin-top: auto;
-  padding-top: 16px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-top: 1px solid var(--border);
+.action-card:hover .action-title {
+  color: var(--link);
+}
+
+.action-text {
+  color: var(--text-muted);
+  font-size: var(--fs-label);
+}
+
+.action-card .saved-count {
+  margin-top: 6px;
 }
 
 .saved-count {
