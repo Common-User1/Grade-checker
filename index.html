@@ -94,9 +94,19 @@
     </section>
 
     <section class="card" aria-labelledby="recentTitle">
-      <h2 id="recentTitle">Recent Grade Records</h2>
+        <h2 id="recentTitle">Recent Grade Records</h2>
 
-      <div class="table-wrap">
+      <div class="empty-state" id="emptyState" hidden>
+        <h3>No grade records yet.</h3>
+        <p>Start by checking and saving your students' grades.</p>
+        <div class="empty-actions">
+          <a class="button-link" href="highschool.html">Check High School Grades</a>
+          <a class="button-link button-link-outline" href="college.html">Check College Grades</a>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="recentTableWrap">
+
         <table id="recentTable">
           <thead>
             <tr>

@@ -556,6 +556,58 @@ button:disabled {
   margin-bottom: 0;
 }
 
+.empty-state {
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.card .empty-state h3 {
+  margin: 0 0 6px;
+}
+
+.empty-state p {
+  margin: 0 0 20px;
+  color: var(--text-muted);
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.button-link {
+  min-height: var(--control-h);
+  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--on-primary);
+  background-color: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.button-link:hover {
+  background-color: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.button-link-outline {
+  color: var(--link);
+  background-color: transparent;
+  border-color: var(--link);
+}
+
+.button-link-outline:hover {
+  color: var(--link);
+  background-color: var(--primary-soft);
+  border-color: var(--link);
+}
+
 table {
   width: 100%;
   border-collapse: collapse;

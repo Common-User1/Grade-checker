@@ -166,12 +166,20 @@ function showRecentMessage(text) {
   body.appendChild(row);
 }
 
+// Show the empty state (when there are no records) or the table
+function showEmptyState(show) {
+  document.getElementById("emptyState").hidden = !show;
+  document.getElementById("recentTableWrap").hidden = show;
+}
+
 // Show the newest records in the Recent Grade Records table
 function showRecent(records) {
   if (records.length === 0) {
-    showRecentMessage("No grade records yet.");
+    showEmptyState(true);
     return;
   }
+
+  showEmptyState(false);
 
   let newest = records.slice().sort(function (a, b) {
     return timeOf(b) - timeOf(a);
