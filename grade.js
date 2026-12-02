@@ -1,5 +1,34 @@
 // Grade Checker functions
 
+// The grading rules in one place. Change these numbers if your school uses different rules.
+const GRADING = {
+  // A grade at or above this number is a pass
+  passingGrade: 75,
+
+  // Honors, from the highest to the lowest
+  honors: [
+    { name: "With Highest Honors", minimum: 98 },
+    { name: "With High Honors", minimum: 95 },
+    { name: "With Honors", minimum: 90 }
+  ],
+
+  // The 1.0 to 5.0 equivalent of a percent grade, from the highest to the lowest
+  equivalents: [
+    { minimum: 97, value: 1.0 },
+    { minimum: 94, value: 1.25 },
+    { minimum: 91, value: 1.5 },
+    { minimum: 88, value: 1.75 },
+    { minimum: 85, value: 2.0 },
+    { minimum: 82, value: 2.25 },
+    { minimum: 79, value: 2.5 },
+    { minimum: 76, value: 2.75 },
+    { minimum: 75, value: 3.0 }
+  ],
+
+  // The equivalent of a grade that is lower than all of the above
+  failingEquivalent: 5.0
+};
+
 // Compute the average of a list of grades
 function computeAverage(list) {
   let total = 0;
@@ -11,22 +40,10 @@ function computeAverage(list) {
 
 // Get the remark based on the average
 function getRemark(avg) {
-  if (avg >= 75) {
+  if (avg >= GRADING.passingGrade) {
     return "Passed";
   }
   return "Failed";
-}
-
-// Get the letter grade based on the average
-function getLetter(avg) {
-  if (avg >= 90) {
-    return "A";
-  } else if (avg >= 80) {
-    return "B";
-  } else if (avg >= 75) {
-    return "C";
-  }
-  return "F";
 }
 
 // Check if all grades are from 0 to 100
@@ -70,26 +87,13 @@ function roundTwo(value) {
 
 // Convert a percent grade to the 1.0 to 5.0 equivalent
 function getEquivalent(grade) {
-  if (grade >= 97) {
-    return 1.0;
-  } else if (grade >= 94) {
-    return 1.25;
-  } else if (grade >= 91) {
-    return 1.5;
-  } else if (grade >= 88) {
-    return 1.75;
-  } else if (grade >= 85) {
-    return 2.0;
-  } else if (grade >= 82) {
-    return 2.25;
-  } else if (grade >= 79) {
-    return 2.5;
-  } else if (grade >= 76) {
-    return 2.75;
-  } else if (grade >= 75) {
-    return 3.0;
+  for (let i = 0; i < GRADING.equivalents.length; i++) {
+    if (grade >= GRADING.equivalents[i].minimum) {
+      return GRADING.equivalents[i].value;
+    }
   }
-  return 5.0;
+
+  return GRADING.failingEquivalent;
 }
 
 // Get the honors based on the general average
@@ -98,12 +102,10 @@ function getHonors(average, hasFailing) {
     return "None";
   }
 
-  if (average >= 98) {
-    return "With Highest Honors";
-  } else if (average >= 95) {
-    return "With High Honors";
-  } else if (average >= 90) {
-    return "With Honors";
+  for (let i = 0; i < GRADING.honors.length; i++) {
+    if (average >= GRADING.honors[i].minimum) {
+      return GRADING.honors[i].name;
+    }
   }
 
   return "None";

@@ -89,7 +89,7 @@ function checkGrades() {
 
   let hasFailing = false;
   for (let i = 0; i < finalGrades.length; i++) {
-    if (finalGrades[i] < 75) {
+    if (finalGrades[i] < GRADING.passingGrade) {
       hasFailing = true;
     }
   }
