@@ -102,8 +102,11 @@ function showStats(stats) {
   document.getElementById("statFailed").textContent = stats.failed;
 }
 
-// The most records to show in the Recent Grade Records table
+// How many records to show at first, and how many more each time "Show more" is clicked
 const RECENT_LIMIT = 8;
+
+// How many records are shown now
+let visibleCount = RECENT_LIMIT;
 
 // Get the name of a level that people can read
 function levelName(level) {
@@ -150,6 +153,45 @@ function makeCell(text) {
   return cell;
 }
 
+// Make one row of the Recent Grade Records table
+function makeRecentRow(record) {
+  let row = document.createElement("tr");
+
+  row.appendChild(makeCell(record.name));
+  row.appendChild(makeCell(levelName(record.level)));
+  row.appendChild(makeCell(averageText(record)));
+
+  let statusCell = document.createElement("td");
+  let badge = document.createElement("span");
+
+  if (record.remark === "Passed") {
+    badge.className = "badge badge-passed";
+  } else {
+    badge.className = "badge badge-failed";
+  }
+
+  badge.textContent = record.remark;
+  statusCell.appendChild(badge);
+  row.appendChild(statusCell);
+
+  row.appendChild(makeCell(formatDate(record.updatedAt)));
+
+  let actionCell = document.createElement("td");
+  let link = document.createElement("a");
+
+  if (record.level === "college") {
+    link.href = "college.html";
+  } else {
+    link.href = "highschool.html";
+  }
+
+  link.textContent = "Open";
+  actionCell.appendChild(link);
+  row.appendChild(actionCell);
+
+  return row;
+}
+
 // Show one message in the Recent Grade Records table
 function showRecentMessage(text) {
   let body = document.getElementById("recentBody");
@@ -166,13 +208,52 @@ function showRecentMessage(text) {
   body.appendChild(row);
 }
 
-// Show the empty state (when there are no records) or the table
+// Show the empty state (when there are no records) or the table with its controls
 function showEmptyState(show) {
   document.getElementById("emptyState").hidden = !show;
-  document.getElementById("recentTableWrap").hidden = show;
+  document.getElementById("recentContent").hidden = show;
 }
 
-// Show the newest records in the Recent Grade Records table
+// Compare two records by name, for sorting from A to Z
+function compareNames(a, b) {
+  return String(a.name).toLowerCase().localeCompare(String(b.name).toLowerCase());
+}
+
+// Get the records that match the search and the filters, in the order that was chosen
+function getMatchingRecords(records) {
+  let search = document.getElementById("recentSearch").value.trim().toLowerCase();
+  let level = document.getElementById("recentLevel").value;
+  let status = document.getElementById("recentStatus").value;
+  let sort = document.getElementById("recentSort").value;
+
+  let matches = records.filter(function (record) {
+    let nameMatches = String(record.name).toLowerCase().includes(search);
+    let levelMatches = level === "all" || record.level === level;
+    let statusMatches = status === "all" || record.remark === status;
+
+    return nameMatches && levelMatches && statusMatches;
+  });
+
+  matches.sort(function (a, b) {
+    if (sort === "oldest") {
+      return timeOf(a) - timeOf(b);
+    }
+
+    if (sort === "name-az") {
+      return compareNames(a, b);
+    }
+
+    if (sort === "name-za") {
+      return compareNames(b, a);
+    }
+
+    return timeOf(b) - timeOf(a);
+  });
+
+  return matches;
+}
+
+// Show the records in the Recent Grade Records table
 function showRecent(records) {
   if (records.length === 0) {
     showEmptyState(true);
@@ -181,51 +262,51 @@ function showRecent(records) {
 
   showEmptyState(false);
 
-  let newest = records.slice().sort(function (a, b) {
-    return timeOf(b) - timeOf(a);
-  }).slice(0, RECENT_LIMIT);
+  let matches = getMatchingRecords(records);
+  let shown = Math.min(visibleCount, matches.length);
 
-  let body = document.getElementById("recentBody");
-  body.innerHTML = "";
+  if (matches.length === 0) {
+    showRecentMessage("No records match your search.");
+  } else {
+    let body = document.getElementById("recentBody");
+    body.innerHTML = "";
 
-  for (let i = 0; i < newest.length; i++) {
-    let record = newest[i];
-    let row = document.createElement("tr");
-
-    row.appendChild(makeCell(record.name));
-    row.appendChild(makeCell(levelName(record.level)));
-    row.appendChild(makeCell(averageText(record)));
-
-    let statusCell = document.createElement("td");
-    let badge = document.createElement("span");
-
-    if (record.remark === "Passed") {
-      badge.className = "badge badge-passed";
-    } else {
-      badge.className = "badge badge-failed";
+    for (let i = 0; i < shown; i++) {
+      body.appendChild(makeRecentRow(matches[i]));
     }
-
-    badge.textContent = record.remark;
-    statusCell.appendChild(badge);
-    row.appendChild(statusCell);
-
-    row.appendChild(makeCell(formatDate(record.updatedAt)));
-
-    let actionCell = document.createElement("td");
-    let link = document.createElement("a");
-
-    if (record.level === "college") {
-      link.href = "college.html";
-    } else {
-      link.href = "highschool.html";
-    }
-
-    link.textContent = "Open";
-    actionCell.appendChild(link);
-    row.appendChild(actionCell);
-
-    body.appendChild(row);
   }
+
+  let word = "records";
+  if (matches.length === 1) {
+    word = "record";
+  }
+
+  if (matches.length === 0) {
+    document.getElementById("recentCount").textContent = "";
+  } else {
+    document.getElementById("recentCount").textContent = "Showing " + shown + " of " + matches.length + " " + word;
+  }
+
+  document.getElementById("showMoreBtn").hidden = shown >= matches.length;
+}
+
+// Start again from the first records and show the table
+function updateRecent() {
+  visibleCount = RECENT_LIMIT;
+  showRecent(records);
+}
+
+// Show the next records when "Show more" is clicked
+function showMore() {
+  visibleCount = visibleCount + RECENT_LIMIT;
+  showRecent(records);
+}
+
+// Hide the controls and show a message when the saved data cannot be read
+function showRecentError(text) {
+  document.getElementById("recentFilters").hidden = true;
+  document.getElementById("recentFooter").hidden = true;
+  showRecentMessage(text);
 }
 
 showToday();
@@ -245,10 +326,16 @@ if (damaged) {
   document.getElementById("hsCount").textContent = "Saved data could not be read";
   document.getElementById("collegeCount").textContent = "Saved data could not be read";
   showStats({ students: "-", records: "-", passed: "-", failed: "-" });
-  showRecentMessage("Saved data could not be read.");
+  showRecentError("Saved data could not be read.");
 } else {
   document.getElementById("hsCount").textContent = savedText(countLevel(records, "highschool"));
   document.getElementById("collegeCount").textContent = savedText(countLevel(records, "college"));
   showStats(computeStats(records));
   showRecent(records);
 }
+
+document.getElementById("recentSearch").addEventListener("input", updateRecent);
+document.getElementById("recentLevel").addEventListener("change", updateRecent);
+document.getElementById("recentStatus").addEventListener("change", updateRecent);
+document.getElementById("recentSort").addEventListener("change", updateRecent);
+document.getElementById("showMoreBtn").addEventListener("click", showMore);
