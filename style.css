@@ -302,6 +302,32 @@ label {
   margin-bottom: 18px;
 }
 
+.form-note {
+  margin: 0 0 16px;
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+}
+
+.required {
+  color: var(--fail);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px 20px;
+  margin-bottom: 18px;
+}
+
+.form-grid .field {
+  margin-bottom: 0;
+}
+
+.form-grid input,
+.form-grid select {
+  width: 100%;
+}
+
 input,
 select,
 textarea {

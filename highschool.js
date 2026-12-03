@@ -180,8 +180,11 @@ function saveStudent() {
 function clearAll() {
   stopEditing();
 
+  document.getElementById("studentId").value = "";
   document.getElementById("studentName").value = "";
   document.getElementById("gradeLevel").value = "7";
+  document.getElementById("section").value = "";
+  document.getElementById("schoolYear").value = "";
 
   document.getElementById("subjects").innerHTML = "";
   for (let i = 0; i < 5; i++) {

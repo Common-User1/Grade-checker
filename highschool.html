@@ -50,21 +50,40 @@
     <section class="card">
       <h2>Student Information</h2>
 
-      <div class="field">
-        <label for="studentName">Student name</label>
-        <input type="text" id="studentName" placeholder="Example: Maria Santos">
-      </div>
+            <p class="form-note"><span class="required">*</span> Required</p>
 
-      <div class="field">
-        <label for="gradeLevel">Grade level</label>
-        <select id="gradeLevel">
-          <option value="7">Grade 7</option>
-          <option value="8">Grade 8</option>
-          <option value="9">Grade 9</option>
-          <option value="10">Grade 10</option>
-          <option value="11">Grade 11</option>
-          <option value="12">Grade 12</option>
-        </select>
+      <div class="form-grid">
+        <div class="field">
+          <label for="studentId">Student ID <span class="required">*</span></label>
+          <input type="text" id="studentId" placeholder="Example: 2026-0001" autocomplete="off" aria-required="true">
+        </div>
+
+        <div class="field">
+          <label for="studentName">Full name <span class="required">*</span></label>
+          <input type="text" id="studentName" placeholder="Example: Maria Santos" aria-required="true">
+        </div>
+
+        <div class="field">
+          <label for="gradeLevel">Grade level <span class="required">*</span></label>
+          <select id="gradeLevel" aria-required="true">
+            <option value="7">Grade 7</option>
+            <option value="8">Grade 8</option>
+            <option value="9">Grade 9</option>
+            <option value="10">Grade 10</option>
+            <option value="11">Grade 11</option>
+            <option value="12">Grade 12</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="section">Section</label>
+          <input type="text" id="section" placeholder="Example: Rizal">
+        </div>
+
+        <div class="field">
+          <label for="schoolYear">School year <span class="required">*</span></label>
+          <input type="text" id="schoolYear" placeholder="Example: 2026-2027" maxlength="9" autocomplete="off" aria-required="true">
+        </div>
       </div>
 
       <h3>Subjects</h3>
