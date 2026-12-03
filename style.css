@@ -394,6 +394,11 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
+input[aria-invalid="true"],
+select[aria-invalid="true"] {
+  border-color: var(--fail);
+}
+
 /* ---------- Subject rows ---------- */
 .subject-head,
 .subject-row {

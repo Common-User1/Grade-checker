@@ -111,6 +111,17 @@ function getHonors(average, hasFailing) {
   return "None";
 }
 
+// Check a school year like "2026-2027". The second year must be one more than the first.
+function isValidSchoolYear(text) {
+  let match = /^(\d{4})-(\d{4})$/.exec(text);
+
+  if (match === null) {
+    return false;
+  }
+
+  return Number(match[2]) === Number(match[1]) + 1;
+}
+
 // Make text safe to show inside HTML (tags like <b> are shown as plain text)
 function escapeHtml(text) {
   return String(text)

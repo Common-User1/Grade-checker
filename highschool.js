@@ -34,19 +34,75 @@ function addSubjectRow() {
   container.appendChild(row);
 }
 
+// Show an error under the form and mark the field that has the problem
+function showFieldError(fieldId, message) {
+  let result = document.getElementById("result");
+  result.innerHTML = "Error: " + message;
+  result.className = "failed";
+
+  let field = document.getElementById(fieldId);
+  field.setAttribute("aria-invalid", "true");
+  field.focus();
+}
+
+// Remove the red marks from all fields
+function clearFieldErrors() {
+  let fields = document.querySelectorAll("[aria-invalid]");
+
+  for (let i = 0; i < fields.length; i++) {
+    fields[i].removeAttribute("aria-invalid");
+  }
+}
+
 // Read the inputs and check the grades
 function checkGrades() {
   let result = document.getElementById("result");
 
+  clearFieldErrors();
+
+  let studentId = document.getElementById("studentId").value.trim();
   let name = document.getElementById("studentName").value.trim();
   let gradeLevel = document.getElementById("gradeLevel").value;
+  let section = document.getElementById("section").value.trim();
+  let schoolYear = document.getElementById("schoolYear").value.trim();
+
+  if (studentId === "") {
+    showFieldError("studentId", "Student ID is required.");
+    return null;
+  }
+
+  if (studentId.length > 30) {
+    showFieldError("studentId", "Student ID is too long. Use 30 letters or numbers at most.");
+    return null;
+  }
+
+  if (name === "") {
+    showFieldError("studentName", "Full name is required.");
+    return null;
+  }
+
+  if (section.length > 30) {
+    showFieldError("section", "Section is too long. Use 30 letters or numbers at most.");
+    return null;
+  }
+
+  if (schoolYear === "") {
+    showFieldError("schoolYear", "School year is required.");
+    return null;
+  }
+
+  if (!isValidSchoolYear(schoolYear)) {
+    showFieldError("schoolYear", "School year must look like 2026-2027. The second year is one more than the first.");
+    return null;
+  }
+
   let rows = document.querySelectorAll(".subject-row");
 
   let finalGrades = [];
   let allQuarters = [];
   let subjectList = [];
   let subjectData = [];
-  let hasEmpty = name === "";
+  let hasEmpty = false;
 
   for (let i = 0; i < rows.length; i++) {
     let subjectName = rows[i].querySelector(".subject-name").value.trim();
@@ -107,7 +163,8 @@ function checkGrades() {
   }
 
   result.innerHTML =
-    "Name: " + escapeHtml(name) + " (Grade " + gradeLevel + ")<br><br>" +
+    "Name: " + escapeHtml(name) + " (Grade " + gradeLevel + ")<br>" +
+    "Student ID: " + escapeHtml(studentId) + ", School year: " + escapeHtml(schoolYear) + "<br><br>" +
     "Final grades:<br>" + subjectLines + "<br>" +
     "General Average: " + generalAverage.toFixed(2) + "<br>" +
     "Remark: " + remark + "<br>" +
@@ -120,8 +177,11 @@ function checkGrades() {
   }
 
   return {
+    studentId: studentId,
     name: name,
     gradeLevel: gradeLevel,
+    section: section,
+    schoolYear: schoolYear,
     subjects: subjectList.join("; "),
     subjectData: subjectData,
     average: generalAverage.toFixed(2),
@@ -179,6 +239,7 @@ function saveStudent() {
 // Clear all inputs and the result
 function clearAll() {
   stopEditing();
+  clearFieldErrors();
 
   document.getElementById("studentId").value = "";
   document.getElementById("studentName").value = "";
@@ -348,8 +409,13 @@ function editStudent(id) {
 
   editingId = id;
 
+  clearFieldErrors();
+
+  document.getElementById("studentId").value = s.studentId || "";
   document.getElementById("studentName").value = s.name;
   document.getElementById("gradeLevel").value = s.gradeLevel;
+  document.getElementById("section").value = s.section || "";
+  document.getElementById("schoolYear").value = s.schoolYear || "";
   document.getElementById("subjects").innerHTML = "";
 
   for (let i = 0; i < s.subjectData.length; i++) {
