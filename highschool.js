@@ -280,9 +280,16 @@ function showStudents() {
       badgeClass = "badge-passed";
     }
 
+    let gradeAndSection = s.gradeLevel;
+    if (s.section) {
+      gradeAndSection = s.gradeLevel + " - " + s.section;
+    }
+
     row.innerHTML =
+      "<td>" + escapeHtml(s.studentId || "-") + "</td>" +
       "<td>" + escapeHtml(s.name) + "</td>" +
-      "<td>" + s.gradeLevel + "</td>" +
+      "<td>" + escapeHtml(gradeAndSection) + "</td>" +
+      "<td>" + escapeHtml(s.schoolYear || "-") + "</td>" +
       "<td>" + escapeHtml(s.subjects) + "</td>" +
       "<td>" + s.average + "</td>" +
       "<td>" + s.honors + "</td>" +
@@ -308,7 +315,7 @@ function showStudents() {
     }
 
     let emptyRow = document.createElement("tr");
-    emptyRow.innerHTML = '<td colspan="7" class="empty-message">' + message + "</td>";
+    emptyRow.innerHTML = '<td colspan="9" class="empty-message">' + message + "</td>";
     body.appendChild(emptyRow);
   }
 
@@ -317,11 +324,12 @@ function showStudents() {
 
 // Check if a student matches the search and filters
 function matchesFilter(student) {
-  let search = document.getElementById("searchBox").value.toLowerCase();
+  let search = document.getElementById("searchBox").value.trim().toLowerCase();
   let level = document.getElementById("gradeFilter").value;
   let filter = document.getElementById("filterSelect").value;
 
-  let nameMatches = student.name.toLowerCase().includes(search);
+  let studentId = String(student.studentId || "").toLowerCase();
+  let nameMatches = student.name.toLowerCase().includes(search) || studentId.includes(search);
   let levelMatches = level === "all" || student.gradeLevel === level;
 
   let filterMatches = true;
