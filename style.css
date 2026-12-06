@@ -39,6 +39,7 @@
 
   --success: #16a34a;
   --warning: #f59e0b;
+  --warning-bg: #fffbeb;
   --danger: #dc2626;
 
   --pass: #15803d;
@@ -70,6 +71,7 @@
 
   --success: #22c55e;
   --warning: #fbbf24;
+  --warning-bg: #3a2c0a;
   --danger: #f87171;
 
   --pass: #4ade80;
@@ -525,6 +527,11 @@ button:disabled {
 #result.failed {
   background-color: var(--fail-bg);
   border-color: var(--fail);
+}
+
+#result.warning {
+  background-color: var(--warning-bg);
+  border-color: var(--warning);
 }
 
 /* ---------- Summary ---------- */
