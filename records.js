@@ -122,3 +122,60 @@ function migrateOldRecords(level) {
   saveRecords(merged);
   localStorage.setItem(migratedKey(level), "yes");
 }
+
+// Make a text that is the same even with other capital letters or extra spaces
+function normalizeText(text) {
+  return String(text || "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+// Find another record of the same level with the same Student ID and school year.
+// Gives null if there is none. The record with the ID "ignoreId" is skipped.
+function findDuplicateRecord(records, level, studentId, schoolYear, ignoreId) {
+  let id = normalizeText(studentId);
+  let year = normalizeText(schoolYear);
+
+  for (let i = 0; i < records.length; i++) {
+    let other = records[i];
+
+    if (other.id === ignoreId || other.level !== level) {
+      continue;
+    }
+
+    if (normalizeText(other.studentId) === id && normalizeText(other.schoolYear) === year) {
+      return other;
+    }
+  }
+
+  return null;
+}
+
+// Find another record of the same level with the same Student ID but a different name.
+// Gives null if there is none, or if another record has the same ID and the same name.
+// The record with the ID "ignoreId" is skipped.
+function findSameIdOtherName(records, level, studentId, name, ignoreId) {
+  let id = normalizeText(studentId);
+  let fullName = normalizeText(name);
+  let different = null;
+
+  for (let i = 0; i < records.length; i++) {
+    let other = records[i];
+
+    if (other.id === ignoreId || other.level !== level) {
+      continue;
+    }
+
+    if (normalizeText(other.studentId) !== id) {
+      continue;
+    }
+
+    if (normalizeText(other.name) === fullName) {
+      return null;
+    }
+
+    if (different === null) {
+      different = other;
+    }
+  }
+
+  return different;
+}
