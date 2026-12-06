@@ -12,6 +12,9 @@ let students = [];
 // ID of the student being edited (empty means not editing)
 let editingId = "";
 
+// The warning that was already shown, so the second click on Save can save anyway
+let shownWarning = "";
+
 // Add a new subject row (subject name + four quarters)
 function addSubjectRow() {
   let container = document.getElementById("subjects");
@@ -205,6 +208,21 @@ function saveStudent() {
     return;
   }
 
+  let sameId = findSameIdOtherName(allRecords, LEVEL, student.studentId, student.name, editingId);
+
+  if (sameId !== null) {
+    let warning = normalizeText(student.studentId) + "|" + normalizeText(student.name);
+
+    if (shownWarning !== warning) {
+      shownWarning = warning;
+
+      let result = document.getElementById("result");
+      result.innerHTML = "Warning: Student ID " + escapeHtml(student.studentId) + " is already used by " + escapeHtml(sameId.name) + ". Check the ID. Click Save Student again to save anyway.";
+      result.className = "warning";
+      return;
+    }
+  }
+
   let now = nowIso();
   let message = "Student saved.";
 
@@ -233,6 +251,8 @@ function saveStudent() {
     message = "Student updated.";
   }
 
+  shownWarning = "";
+
   saveToStorage();
   refreshStudents();
   clearAll();
@@ -247,6 +267,8 @@ function saveStudent() {
 function clearAll() {
   stopEditing();
   clearFieldErrors();
+  
+  shownWarning = "";
 
   document.getElementById("studentId").value = "";
   document.getElementById("studentName").value = "";
