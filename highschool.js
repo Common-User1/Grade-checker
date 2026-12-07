@@ -275,6 +275,7 @@ function clearAll() {
   document.getElementById("gradeLevel").value = "7";
   document.getElementById("section").value = "";
   document.getElementById("schoolYear").value = "";
+  document.getElementById("remarks").value = "";
 
   document.getElementById("subjects").innerHTML = "";
   for (let i = 0; i < 5; i++) {
@@ -453,6 +454,7 @@ function editStudent(id) {
   document.getElementById("gradeLevel").value = s.gradeLevel;
   document.getElementById("section").value = s.section || "";
   document.getElementById("schoolYear").value = s.schoolYear || "";
+  document.getElementById("remarks").value = s.remarks || "";
   document.getElementById("subjects").innerHTML = "";
 
   for (let i = 0; i < s.subjectData.length; i++) {
