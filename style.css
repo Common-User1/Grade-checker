@@ -330,6 +330,16 @@ label {
   width: 100%;
 }
 
+.field-hint {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+}
+
+.remarks-field {
+  margin-top: 20px;
+}
+
 input,
 select,
 textarea {
