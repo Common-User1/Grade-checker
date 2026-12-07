@@ -68,6 +68,7 @@ function checkGrades() {
   let gradeLevel = document.getElementById("gradeLevel").value;
   let section = document.getElementById("section").value.trim();
   let schoolYear = document.getElementById("schoolYear").value.trim();
+  let remarks = document.getElementById("remarks").value.trim();
 
   if (studentId === "") {
     showFieldError("studentId", "Student ID is required.");
@@ -86,6 +87,11 @@ function checkGrades() {
 
   if (section.length > 30) {
     showFieldError("section", "Section is too long. Use 30 letters or numbers at most.");
+    return null;
+  }
+
+  if (remarks.length > 300) {
+    showFieldError("remarks", "Remarks are too long. Use 300 characters at most.");
     return null;
   }
 
@@ -165,13 +171,26 @@ function checkGrades() {
     subjectLines = subjectLines + escapeHtml(subjectData[i].name) + ": " + subjectData[i].finalGrade.toFixed(2) + "<br>";
   }
 
+  let remarksLine = "";
+  if (remarks !== "") {
+    remarksLine = "<br><br>Remarks: " + escapeHtml(remarks).replace(/\n/g, "<br>");
+  }
+
+  let highest = getHighest(finalGrades);
+  let lowest = getLowest(finalGrades);
+  let highestName = subjectData[finalGrades.indexOf(highest)].name;
+  let lowestName = subjectData[finalGrades.indexOf(lowest)].name;
+
   result.innerHTML =
     "Name: " + escapeHtml(name) + " (Grade " + gradeLevel + ")<br>" +
     "Student ID: " + escapeHtml(studentId) + ", School year: " + escapeHtml(schoolYear) + "<br><br>" +
     "Final grades:<br>" + subjectLines + "<br>" +
+    "Subjects: " + subjectData.length + "<br>" +
+    "Highest grade: " + highest.toFixed(2) + " (" + escapeHtml(highestName) + ")<br>" +
+    "Lowest grade: " + lowest.toFixed(2) + " (" + escapeHtml(lowestName) + ")<br>" +
     "General Average: " + generalAverage.toFixed(2) + "<br>" +
     "Remark: " + remark + "<br>" +
-    "Honors: " + honors;
+    "Honors: " + honors + remarksLine;
 
   if (remark === "Passed") {
     result.className = "passed";
@@ -185,6 +204,7 @@ function checkGrades() {
     gradeLevel: gradeLevel,
     section: section,
     schoolYear: schoolYear,
+    remarks: remarks,
     subjects: subjectList.join("; "),
     subjectData: subjectData,
     average: generalAverage.toFixed(2),
