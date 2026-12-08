@@ -183,7 +183,13 @@ function saveStudent() {
 function clearAll() {
   stopEditing();
 
+  document.getElementById("studentId").value = "";
   document.getElementById("studentName").value = "";
+  document.getElementById("course").value = "";
+  document.getElementById("yearLevel").value = "1st Year";
+  document.getElementById("section").value = "";
+  document.getElementById("schoolYear").value = "";
+  document.getElementById("semester").value = "1st Semester";
 
   document.getElementById("subjects").innerHTML = "";
   addSubjectRow();
