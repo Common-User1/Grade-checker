@@ -300,8 +300,31 @@ function showStudents() {
       overallText = s.average + " (" + s.equivalent + ")";
     }
 
+    let courseParts = [];
+    if (s.course) {
+      courseParts.push(s.course);
+      courseParts.push(s.yearLevel);
+
+      if (s.section) {
+        courseParts.push(s.section);
+      }
+    }
+
+    let courseText = courseParts.join(", ");
+    if (courseText === "") {
+      courseText = "-";
+    }
+
+    let termText = "-";
+    if (s.schoolYear) {
+      termText = s.schoolYear + ", " + s.semester;
+    }
+
     row.innerHTML =
+      "<td>" + escapeHtml(s.studentId || "-") + "</td>" +
       "<td>" + escapeHtml(s.name) + "</td>" +
+      "<td>" + escapeHtml(courseText) + "</td>" +
+      "<td>" + escapeHtml(termText) + "</td>" +
       "<td>" + escapeHtml(s.subjects) + "</td>" +
       "<td>" + midtermText + "</td>" +
       "<td>" + finalText + "</td>" +
@@ -323,7 +346,7 @@ function showStudents() {
 
   if (shown === 0) {
     let emptyRow = document.createElement("tr");
-    emptyRow.innerHTML = '<td colspan="7" class="empty-message">No students found.</td>';
+    emptyRow.innerHTML = '<td colspan="10" class="empty-message">No students found.</td>';
     body.appendChild(emptyRow);
   }
 
@@ -429,8 +452,8 @@ function applySort() {
       first = Number(first) || 0;
       second = Number(second) || 0;
     } else {
-      first = String(first).toLowerCase();
-      second = String(second).toLowerCase();
+      first = String(first || "").toLowerCase();
+      second = String(second || "").toLowerCase();
     }
 
     let order = 0;
