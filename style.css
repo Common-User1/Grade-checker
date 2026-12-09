@@ -719,9 +719,11 @@ td:last-child {
   white-space: nowrap;
 }
 
-.page-college td:nth-child(3),
+.page-college td:nth-child(1),
 .page-college td:nth-child(4),
-.page-college td:nth-child(5) {
+.page-college td:nth-child(6),
+.page-college td:nth-child(7),
+.page-college td:nth-child(8) {
   white-space: nowrap;
 }
 
