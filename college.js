@@ -332,10 +332,11 @@ function showStudents() {
 
 // Check if a student matches the search and filter
 function matchesFilter(student) {
-  let search = document.getElementById("searchBox").value.toLowerCase();
+  let search = document.getElementById("searchBox").value.trim().toLowerCase();
   let filter = document.getElementById("filterSelect").value;
 
-  let nameMatches = student.name.toLowerCase().includes(search);
+  let studentId = String(student.studentId || "").toLowerCase();
+  let nameMatches = student.name.toLowerCase().includes(search) || studentId.includes(search);
   let remarkMatches = filter === "all" || student.remark === filter;
 
   return nameMatches && remarkMatches;
