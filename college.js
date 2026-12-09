@@ -41,7 +41,56 @@ function addSubjectRow() {
 function checkGrades() {
   let result = document.getElementById("result");
 
+  clearFieldErrors();
+
+  let studentId = document.getElementById("studentId").value.trim();
   let name = document.getElementById("studentName").value.trim();
+  let course = document.getElementById("course").value.trim();
+  let yearLevel = document.getElementById("yearLevel").value;
+  let section = document.getElementById("section").value.trim();
+  let schoolYear = document.getElementById("schoolYear").value.trim();
+  let semester = document.getElementById("semester").value;
+
+  if (studentId === "") {
+    showFieldError("studentId", "Student ID is required.");
+    return null;
+  }
+
+  if (studentId.length > 30) {
+    showFieldError("studentId", "Student ID is too long. Use 30 letters or numbers at most.");
+    return null;
+  }
+
+  if (name === "") {
+    showFieldError("studentName", "Full name is required.");
+    return null;
+  }
+
+  if (course === "") {
+    showFieldError("course", "Course / Program is required.");
+    return null;
+  }
+
+  if (course.length > 50) {
+    showFieldError("course", "Course / Program is too long. Use 50 letters at most.");
+    return null;
+  }
+
+  if (section.length > 30) {
+    showFieldError("section", "Section is too long. Use 30 letters or numbers at most.");
+    return null;
+  }
+
+  if (schoolYear === "") {
+    showFieldError("schoolYear", "School year is required.");
+    return null;
+  }
+
+  if (!isValidSchoolYear(schoolYear)) {
+    showFieldError("schoolYear", "School year must look like 2026-2027. The second year is one more than the first.");
+    return null;
+  }
+
   let nameBoxes = document.querySelectorAll(".subject-name");
   let unitBoxes = document.querySelectorAll(".subject-units");
   let midtermBoxes = document.querySelectorAll(".subject-midterm");
@@ -52,7 +101,7 @@ function checkGrades() {
   let units = [];
   let subjectList = [];
   let subjectData = [];
-  let hasEmpty = name === "";
+  let hasEmpty = false;
 
   for (let i = 0; i < midtermBoxes.length; i++) {
     if (midtermBoxes[i].value === "" || finalBoxes[i].value === "" || unitBoxes[i].value === "") {
@@ -107,7 +156,8 @@ function checkGrades() {
   let remark = getRemark(overallGwa);
 
   result.innerHTML =
-    "Name: " + escapeHtml(name) + "<br>" +
+    "Name: " + escapeHtml(name) + " (" + escapeHtml(course) + ", " + yearLevel + ")<br>" +
+    "Student ID: " + escapeHtml(studentId) + ", School year: " + escapeHtml(schoolYear) + ", " + semester + "<br><br>" +
     "Midterm GWA: " + midtermGwa.toFixed(2) + " (" + midtermEq.toFixed(2) + ")<br>" +
     "Final Term GWA: " + finalGwa.toFixed(2) + " (" + finalEq.toFixed(2) + ")<br>" +
     "Overall GWA: " + overallGwa.toFixed(2) + " (" + overallEq.toFixed(2) + ")<br>" +
@@ -120,7 +170,13 @@ function checkGrades() {
   }
 
   return {
+    studentId: studentId,
     name: name,
+    course: course,
+    yearLevel: yearLevel,
+    section: section,
+    schoolYear: schoolYear,
+    semester: semester,
     subjects: subjectList.join("; "),
     subjectData: subjectData,
     midtermGwa: midtermGwa.toFixed(2),
