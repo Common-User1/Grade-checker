@@ -182,6 +182,7 @@ function saveStudent() {
 // Clear all inputs and the result
 function clearAll() {
   stopEditing();
+  clearFieldErrors();
 
   document.getElementById("studentId").value = "";
   document.getElementById("studentName").value = "";
@@ -466,7 +467,15 @@ function editStudent(id) {
 
   editingId = id;
 
+    clearFieldErrors();
+
+  document.getElementById("studentId").value = s.studentId || "";
   document.getElementById("studentName").value = s.name;
+  document.getElementById("course").value = s.course || "";
+  document.getElementById("yearLevel").value = s.yearLevel || "1st Year";
+  document.getElementById("section").value = s.section || "";
+  document.getElementById("schoolYear").value = s.schoolYear || "";
+  document.getElementById("semester").value = s.semester || "1st Semester";
   document.getElementById("subjects").innerHTML = "";
 
   for (let i = 0; i < s.subjectData.length; i++) {
