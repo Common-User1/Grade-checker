@@ -197,6 +197,13 @@ function saveStudent() {
     return;
   }
 
+  let duplicate = findDuplicateRecord(allRecords, LEVEL, student.studentId, student.schoolYear, editingId, student.semester);
+
+  if (duplicate !== null) {
+    showFieldError("studentId", "A record for Student ID " + student.studentId + " in school year " + student.schoolYear + ", " + student.semester + " already exists. Use Edit to change it.");
+    return;
+  }
+
   let now = nowIso();
   let message = "Student saved.";
 
