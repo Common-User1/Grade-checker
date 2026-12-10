@@ -129,10 +129,12 @@ function normalizeText(text) {
 }
 
 // Find another record of the same level with the same Student ID and school year.
+// If a semester is given, the semester must be the same too (for College).
 // Gives null if there is none. The record with the ID "ignoreId" is skipped.
-function findDuplicateRecord(records, level, studentId, schoolYear, ignoreId) {
+function findDuplicateRecord(records, level, studentId, schoolYear, ignoreId, semester) {
   let id = normalizeText(studentId);
   let year = normalizeText(schoolYear);
+  let term = normalizeText(semester);
 
   for (let i = 0; i < records.length; i++) {
     let other = records[i];
@@ -141,9 +143,15 @@ function findDuplicateRecord(records, level, studentId, schoolYear, ignoreId) {
       continue;
     }
 
-    if (normalizeText(other.studentId) === id && normalizeText(other.schoolYear) === year) {
-      return other;
+    if (normalizeText(other.studentId) !== id || normalizeText(other.schoolYear) !== year) {
+      continue;
     }
+
+    if (semester !== undefined && normalizeText(other.semester) !== term) {
+      continue;
+    }
+
+    return other;
   }
 
   return null;
