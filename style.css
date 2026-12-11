@@ -129,7 +129,7 @@ body.page-hs {
 }
 
 body.page-college {
-  --cols: 2fr repeat(3, 1fr) 40px;
+  --cols: 1fr 2fr repeat(3, 1fr) 40px;
   --cols-phone: repeat(3, 1fr) 40px;
 }
 
@@ -944,6 +944,10 @@ td:last-child {
 
   .subject-row .subject-name {
     grid-column: 1 / -1;
+  }
+  
+  .page-college .subject-row .subject-name {
+    grid-column: 2 / -1;
   }
 
   .actions button {
