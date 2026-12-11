@@ -27,6 +27,7 @@ function addSubjectRow() {
   row.className = "subject-row";
 
   row.innerHTML =
+    '<input type="text" class="subject-code" placeholder="Code" maxlength="20" aria-label="Subject code">' +
     '<input type="text" class="subject-name" placeholder="Subject">' +
     '<input type="number" class="subject-units" placeholder="Units" value="3" min="1">' +
     '<input type="number" class="subject-midterm" placeholder="Midterm">' +
@@ -593,6 +594,7 @@ function editStudent(id) {
     let rows = document.querySelectorAll(".subject-row");
     let row = rows[rows.length - 1];
 
+    row.querySelector(".subject-code").value = s.subjectData[i].code || "";
     row.querySelector(".subject-name").value = s.subjectData[i].name;
     row.querySelector(".subject-units").value = s.subjectData[i].units;
     row.querySelector(".subject-midterm").value = s.subjectData[i].midterm;
