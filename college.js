@@ -95,6 +95,7 @@ function checkGrades() {
     return null;
   }
 
+  let codeBoxes = document.querySelectorAll(".subject-code");
   let nameBoxes = document.querySelectorAll(".subject-name");
   let unitBoxes = document.querySelectorAll(".subject-units");
   let midtermBoxes = document.querySelectorAll(".subject-midterm");
@@ -120,13 +121,26 @@ function checkGrades() {
     finals.push(finalTerm);
     units.push(unit);
 
-    let subjectName = nameBoxes[i].value.trim();
+        let subjectName = nameBoxes[i].value.trim();
     if (subjectName === "") {
       subjectName = "Subject " + (i + 1);
     }
 
-    subjectList.push(subjectName + " (" + unit + "u): MT " + midterm + ", FT " + finalTerm);
-    subjectData.push({ name: subjectName, units: unit, midterm: midterm, finalTerm: finalTerm });
+    let subjectCode = codeBoxes[i].value.trim();
+
+    if (subjectCode.length > 20) {
+      result.innerHTML = "Error: subject code is too long. Use 20 letters or numbers at most.";
+      result.className = "failed";
+      return null;
+    }
+
+    let subjectLabel = subjectName;
+    if (subjectCode !== "") {
+      subjectLabel = subjectCode + " " + subjectName;
+    }
+
+    subjectList.push(subjectLabel + " (" + unit + "u): MT " + midterm + ", FT " + finalTerm);
+    subjectData.push({ code: subjectCode, name: subjectName, units: unit, midterm: midterm, finalTerm: finalTerm });
   }
 
   if (hasEmpty || midterms.length === 0) {
