@@ -57,6 +57,14 @@
           <label for="studentId">Student ID <span class="required">*</span></label>
           <input type="text" id="studentId" placeholder="Example: 2026-0001" autocomplete="off" aria-required="true">
         </div>
+        
+        <div class="field">
+          <label for="gradingScale">Grading system</label>
+          <select id="gradingScale">
+            <option value="percent">Percent (0 to 100)</option>
+            <option value="numeric">1.00 to 5.00</option>
+          </select>
+        </div>
 
         <div class="field">
           <label for="studentName">Full name <span class="required">*</span></label>
@@ -99,6 +107,7 @@
         </div>
       </div>
 
+      <p class="field-hint scale-hint" id="scaleHint"></p>
       <h3>Subjects</h3>
       <div class="subject-head">
         <span>Code</span>
