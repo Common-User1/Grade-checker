@@ -343,8 +343,13 @@ function showStudents() {
     let midtermText = "-";
     let finalText = "-";
     if (s.midtermGwa) {
-      midtermText = s.midtermGwa + " (" + s.midtermEq + ")";
-      finalText = s.finalGwa + " (" + s.finalEq + ")";
+      midtermText = s.midtermGwa;
+      finalText = s.finalGwa;
+
+      if (s.midtermEq) {
+        midtermText = s.midtermGwa + " (" + s.midtermEq + ")";
+        finalText = s.finalGwa + " (" + s.finalEq + ")";
+      }
     }
 
     let overallText = s.average;
