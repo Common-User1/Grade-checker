@@ -291,6 +291,8 @@ function clearAll() {
   document.getElementById("section").value = "";
   document.getElementById("schoolYear").value = "";
   document.getElementById("semester").value = "1st Semester";
+  document.getElementById("gradingScale").value = "percent";
+  updateScaleHint();
 
   document.getElementById("subjects").innerHTML = "";
   addSubjectRow();
@@ -300,6 +302,12 @@ function clearAll() {
   let result = document.getElementById("result");
   result.innerHTML = "";
   result.className = "";
+}
+
+// Show what the chosen grading system means
+function updateScaleHint() {
+  let scaleKey = document.getElementById("gradingScale").value;
+  document.getElementById("scaleHint").textContent = describeScale(scaleKey);
 }
 
 // Go back to normal mode (not editing)
@@ -601,6 +609,8 @@ function editStudent(id) {
   document.getElementById("schoolYear").value = s.schoolYear || "";
   document.getElementById("semester").value = s.semester || "1st Semester";
   document.getElementById("subjects").innerHTML = "";
+  document.getElementById("gradingScale").value = scaleOf(s);
+  updateScaleHint();
 
   for (let i = 0; i < s.subjectData.length; i++) {
     addSubjectRow();
@@ -640,6 +650,7 @@ function clearStudents() {
   }
 }
 
+document.getElementById("gradingScale").addEventListener("change", updateScaleHint);
 document.getElementById("checkBtn").addEventListener("click", checkGrades);
 document.getElementById("clearBtn").addEventListener("click", clearAll);
 document.getElementById("saveBtn").addEventListener("click", saveStudent);
@@ -654,6 +665,7 @@ addSubjectRow();
 // Load and show the saved students
 loadFromStorage();
 showStudents();
+updateScaleHint();
 
 document.getElementById("clearStudentsBtn").addEventListener("click", clearStudents);
 document.getElementById("cancelEditBtn").addEventListener("click", clearAll);
