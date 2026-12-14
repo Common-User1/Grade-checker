@@ -458,13 +458,10 @@ function showSummary() {
   let sum = 0;
   let passed = 0;
   let failed = 0;
-  let topName = "-";
-  let topAverage = -1;
+  let scaleKeys = [];
 
   for (let i = 0; i < students.length; i++) {
-    let average = Number(students[i].average);
-
-    sum = sum + average;
+    sum = sum + Number(students[i].average);
 
     if (students[i].remark === "Passed") {
       passed = passed + 1;
@@ -472,27 +469,56 @@ function showSummary() {
       failed = failed + 1;
     }
 
-    if (average > topAverage) {
-      topAverage = average;
-      topName = students[i].name;
+    let key = scaleOf(students[i]);
+
+    if (scaleKeys.indexOf(key) === -1) {
+      scaleKeys.push(key);
     }
   }
 
-  let classAverage = 0;
-  if (total > 0) {
-    classAverage = sum / total;
-  }
-
   document.getElementById("totalStudents").textContent = total;
-  if (total > 0) {
-    document.getElementById("classAverage").textContent =
-      classAverage.toFixed(2) + " (" + getEquivalent(classAverage).toFixed(2) + ")";
-  } else {
-    document.getElementById("classAverage").textContent = "0";
-  }
   document.getElementById("passedCount").textContent = passed;
   document.getElementById("failedCount").textContent = failed;
-  document.getElementById("topStudent").textContent = topName;
+
+  if (total === 0) {
+    document.getElementById("classAverage").textContent = "0";
+    document.getElementById("topStudent").textContent = "-";
+    return;
+  }
+
+  if (scaleKeys.length > 1) {
+    document.getElementById("classAverage").textContent = "-";
+    document.getElementById("topStudent").textContent = "-";
+    return;
+  }
+
+  let scaleKey = scaleKeys[0];
+  let classAverage = sum / total;
+  let classText = classAverage.toFixed(2);
+
+  if (scaleKey === "percent") {
+    classText = classText + " (" + getEquivalent(classAverage).toFixed(2) + ")";
+  }
+
+  document.getElementById("classAverage").textContent = classText;
+
+  let top = students[0];
+
+  for (let i = 1; i < students.length; i++) {
+    let average = Number(students[i].average);
+    let topAverage = Number(top.average);
+    let isBetter = average > topAverage;
+
+    if (!GRADING_SCALES[scaleKey].higherIsBetter) {
+      isBetter = average < topAverage;
+    }
+
+    if (isBetter) {
+      top = students[i];
+    }
+  }
+
+  document.getElementById("topStudent").textContent = top.name;
 }
 
 // Sort the students list by the current column and direction
