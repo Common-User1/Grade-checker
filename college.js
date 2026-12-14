@@ -41,6 +41,24 @@ function addSubjectRow() {
   container.appendChild(row);
 }
 
+// Write a GWA with its 1.0 to 5.0 equivalent, for example "87.50 (2.00)". No equivalent gives only "1.75".
+function gwaText(gwa, equivalent) {
+  if (equivalent === null) {
+    return gwa.toFixed(2);
+  }
+
+  return gwa.toFixed(2) + " (" + equivalent.toFixed(2) + ")";
+}
+
+// Make a number with two decimals as text. Gives null if there is no number.
+function toTwoDecimals(value) {
+  if (value === null) {
+    return null;
+  }
+
+  return value.toFixed(2);
+}
+
 // Read the inputs and check the grades
 function checkGrades() {
   let result = document.getElementById("result");
@@ -54,6 +72,7 @@ function checkGrades() {
   let section = document.getElementById("section").value.trim();
   let schoolYear = document.getElementById("schoolYear").value.trim();
   let semester = document.getElementById("semester").value;
+  let scaleKey = document.getElementById("gradingScale").value;
 
   if (studentId === "") {
     showFieldError("studentId", "Student ID is required.");
@@ -121,7 +140,7 @@ function checkGrades() {
     finals.push(finalTerm);
     units.push(unit);
 
-        let subjectName = nameBoxes[i].value.trim();
+    let subjectName = nameBoxes[i].value.trim();
     if (subjectName === "") {
       subjectName = "Subject " + (i + 1);
     }
@@ -149,8 +168,8 @@ function checkGrades() {
     return null;
   }
 
-  if (!isValid(midterms) || !isValid(finals)) {
-    result.innerHTML = "Error: grades must be from 0 to 100";
+  if (!isValidForScale(midterms, scaleKey) || !isValidForScale(finals, scaleKey)) {
+    result.innerHTML = "Error: grades must be from " + describeRange(scaleKey);
     result.className = "failed";
     return null;
   }
@@ -167,18 +186,28 @@ function checkGrades() {
   let finalGwa = roundTwo(computeWeightedAverage(finals, units));
   let overallGwa = roundTwo((midtermGwa + finalGwa) / 2);
 
-  let midtermEq = getEquivalent(midtermGwa);
-  let finalEq = getEquivalent(finalGwa);
-  let overallEq = getEquivalent(overallGwa);
+  let midtermEq = null;
+  let finalEq = null;
+  let overallEq = null;
 
-  let remark = getRemark(overallGwa);
+  if (scaleKey === "percent") {
+    midtermEq = getEquivalent(midtermGwa);
+    finalEq = getEquivalent(finalGwa);
+    overallEq = getEquivalent(overallGwa);
+  }
+
+  let remark = "Failed";
+  if (isPassing(overallGwa, scaleKey)) {
+    remark = "Passed";
+  }
 
   result.innerHTML =
     "Name: " + escapeHtml(name) + " (" + escapeHtml(course) + ", " + yearLevel + ")<br>" +
-    "Student ID: " + escapeHtml(studentId) + ", School year: " + escapeHtml(schoolYear) + ", " + semester + "<br><br>" +
-    "Midterm GWA: " + midtermGwa.toFixed(2) + " (" + midtermEq.toFixed(2) + ")<br>" +
-    "Final Term GWA: " + finalGwa.toFixed(2) + " (" + finalEq.toFixed(2) + ")<br>" +
-    "Overall GWA: " + overallGwa.toFixed(2) + " (" + overallEq.toFixed(2) + ")<br>" +
+    "Student ID: " + escapeHtml(studentId) + ", School year: " + escapeHtml(schoolYear) + ", " + semester + "<br>" +
+    "Grading system: " + GRADING_SCALES[scaleKey].name + "<br><br>" +
+    "Midterm GWA: " + gwaText(midtermGwa, midtermEq) + "<br>" +
+    "Final Term GWA: " + gwaText(finalGwa, finalEq) + "<br>" +
+    "Overall GWA: " + gwaText(overallGwa, overallEq) + "<br>" +
     "Remark: " + remark;
 
   if (remark === "Passed") {
@@ -197,12 +226,13 @@ function checkGrades() {
     semester: semester,
     subjects: subjectList.join("; "),
     subjectData: subjectData,
+    gradingScale: scaleKey,
     midtermGwa: midtermGwa.toFixed(2),
-    midtermEq: midtermEq.toFixed(2),
+    midtermEq: toTwoDecimals(midtermEq),
     finalGwa: finalGwa.toFixed(2),
-    finalEq: finalEq.toFixed(2),
+    finalEq: toTwoDecimals(finalEq),
     average: overallGwa.toFixed(2),
-    equivalent: overallEq.toFixed(2),
+    equivalent: toTwoDecimals(overallEq),
     remark: remark
   };
 }
