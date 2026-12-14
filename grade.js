@@ -122,6 +122,80 @@ function isValidSchoolYear(text) {
   return Number(match[2]) === Number(match[1]) + 1;
 }
 
+// The grading systems that can be chosen for a College record.
+// "higherIsBetter" tells if a higher grade is a better grade.
+const GRADING_SCALES = {
+  percent: {
+    name: "Percent (0 to 100)",
+    minimum: 0,
+    maximum: 100,
+    decimals: 0,
+    passingGrade: GRADING.passingGrade,
+    higherIsBetter: true
+  },
+  numeric: {
+    name: "1.00 to 5.00",
+    minimum: 1,
+    maximum: 5,
+    decimals: 2,
+    passingGrade: 3,
+    higherIsBetter: false
+  }
+};
+
+// Get the grading system of a record. Old records do not have one, so they use percent.
+function scaleOf(record) {
+  if (record.gradingScale && GRADING_SCALES[record.gradingScale]) {
+    return record.gradingScale;
+  }
+
+  return "percent";
+}
+
+// Check if all grades are inside the range of a grading system
+function isValidForScale(list, scaleKey) {
+  let scale = GRADING_SCALES[scaleKey];
+
+  for (let i = 0; i < list.length; i++) {
+    if (list[i] < scale.minimum || list[i] > scale.maximum) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+// Check if a grade is a pass in a grading system
+function isPassing(grade, scaleKey) {
+  let scale = GRADING_SCALES[scaleKey];
+
+  if (scale.higherIsBetter) {
+    return grade >= scale.passingGrade;
+  }
+
+  return grade <= scale.passingGrade;
+}
+
+// Write the range of a grading system, for example "0 to 100" or "1.00 to 5.00"
+function describeRange(scaleKey) {
+  let scale = GRADING_SCALES[scaleKey];
+
+  return scale.minimum.toFixed(scale.decimals) + " to " + scale.maximum.toFixed(scale.decimals);
+}
+
+// Write what a grading system means, for example "Grades from 0 to 100. 75 or higher passes."
+function describeScale(scaleKey) {
+  let scale = GRADING_SCALES[scaleKey];
+  let passing = scale.passingGrade.toFixed(scale.decimals);
+  let rule = passing + " or higher passes.";
+
+  if (!scale.higherIsBetter) {
+    rule = passing + " or lower passes (a lower grade is better).";
+  }
+
+  return "Grades from " + describeRange(scaleKey) + ". " + rule;
+}
+
 // Make text safe to show inside HTML (tags like <b> are shown as plain text)
 function escapeHtml(text) {
   return String(text)
