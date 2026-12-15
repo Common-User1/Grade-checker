@@ -73,6 +73,7 @@ function checkGrades() {
   let schoolYear = document.getElementById("schoolYear").value.trim();
   let semester = document.getElementById("semester").value;
   let scaleKey = document.getElementById("gradingScale").value;
+  let remarks = document.getElementById("remarks").value.trim();
 
   if (studentId === "") {
     showFieldError("studentId", "Student ID is required.");
@@ -101,6 +102,11 @@ function checkGrades() {
 
   if (section.length > 30) {
     showFieldError("section", "Section is too long. Use 30 letters or numbers at most.");
+    return null;
+  }
+
+  if (remarks.length > 300) {
+    showFieldError("remarks", "Remarks are too long. Use 300 characters at most.");
     return null;
   }
 
@@ -206,6 +212,11 @@ function checkGrades() {
     remark = "Passed";
   }
 
+  let remarksLine = "";
+  if (remarks !== "") {
+    remarksLine = "<br><br>Remarks: " + escapeHtml(remarks).replace(/\n/g, "<br>");
+  }
+
   result.innerHTML =
     "Name: " + escapeHtml(name) + " (" + escapeHtml(course) + ", " + yearLevel + ")<br>" +
     "Student ID: " + escapeHtml(studentId) + ", School year: " + escapeHtml(schoolYear) + ", " + semester + "<br>" +
@@ -215,7 +226,7 @@ function checkGrades() {
     "Midterm GWA: " + gwaText(midtermGwa, midtermEq) + "<br>" +
     "Final Term GWA: " + gwaText(finalGwa, finalEq) + "<br>" +
     "Overall GWA: " + gwaText(overallGwa, overallEq) + "<br>" +
-    "Remark: " + remark;
+    "Remark: " + remark + remarksLine;
 
   if (remark === "Passed") {
     result.className = "passed";
@@ -231,6 +242,7 @@ function checkGrades() {
     section: section,
     schoolYear: schoolYear,
     semester: semester,
+    remarks: remarks,
     subjects: subjectList.join("; "),
     subjectData: subjectData,
     gradingScale: scaleKey,
