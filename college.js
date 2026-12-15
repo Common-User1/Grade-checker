@@ -182,6 +182,11 @@ function checkGrades() {
     }
   }
 
+    let totalUnits = 0;
+  for (let i = 0; i < units.length; i++) {
+    totalUnits = totalUnits + units[i];
+  }
+
   let midtermGwa = roundTwo(computeWeightedAverage(midterms, units));
   let finalGwa = roundTwo(computeWeightedAverage(finals, units));
   let overallGwa = roundTwo((midtermGwa + finalGwa) / 2);
@@ -205,6 +210,8 @@ function checkGrades() {
     "Name: " + escapeHtml(name) + " (" + escapeHtml(course) + ", " + yearLevel + ")<br>" +
     "Student ID: " + escapeHtml(studentId) + ", School year: " + escapeHtml(schoolYear) + ", " + semester + "<br>" +
     "Grading system: " + GRADING_SCALES[scaleKey].name + "<br><br>" +
+    "Subjects: " + subjectData.length + "<br>" +
+    "Total units: " + roundTwo(totalUnits) + "<br><br>" +
     "Midterm GWA: " + gwaText(midtermGwa, midtermEq) + "<br>" +
     "Final Term GWA: " + gwaText(finalGwa, finalEq) + "<br>" +
     "Overall GWA: " + gwaText(overallGwa, overallEq) + "<br>" +
