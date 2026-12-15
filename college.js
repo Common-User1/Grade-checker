@@ -330,6 +330,8 @@ function clearAll() {
   document.getElementById("semester").value = "1st Semester";
   document.getElementById("gradingScale").value = "percent";
   updateScaleHint();
+  
+  document.getElementById("remarks").value = "";
 
   document.getElementById("subjects").innerHTML = "";
   addSubjectRow();
@@ -679,6 +681,8 @@ function editStudent(id) {
   document.getElementById("subjects").innerHTML = "";
   document.getElementById("gradingScale").value = scaleOf(s);
   updateScaleHint();
+
+  document.getElementById("remarks").value = s.remarks || "";
 
   for (let i = 0; i < s.subjectData.length; i++) {
     addSubjectRow();
