@@ -433,9 +433,21 @@ function deleteStudent(id) {
   });
 }
 
-// Delete all saved High School students (College students are not touched)
+// Ask first, then delete all saved High School students (the other level is not touched)
 function clearStudents() {
-  if (confirm("Delete all saved High School students?")) {
+  if (students.length === 0) {
+    let result = document.getElementById("result");
+    result.innerHTML = "There are no students to delete.";
+    result.className = "warning";
+    return;
+  }
+
+  let word = "students";
+  if (students.length === 1) {
+    word = "student";
+  }
+
+  confirmDialog("Delete all " + students.length + " saved High School " + word + "? This cannot be undone.", "Delete all", function () {
     if (editingId !== "") {
       clearAll();
     }
@@ -447,7 +459,7 @@ function clearStudents() {
     saveToStorage();
     refreshStudents();
     showStudents();
-  }
+  });
 }
 
 // Load a saved student into the form so it can be edited
