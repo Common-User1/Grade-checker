@@ -646,8 +646,8 @@ function showArrows() {
   }
 }
 
-// Delete one student from the list
-function deleteStudent(id) {
+// Remove one student from the list (called after the user confirmed)
+function removeStudent(id) {
   if (editingId !== "") {
     clearAll();
   }
@@ -662,6 +662,21 @@ function deleteStudent(id) {
   saveToStorage();
   refreshStudents();
   showStudents();
+}
+
+// Ask first, then delete one student from the list
+function deleteStudent(id) {
+  let index = findRecordIndex(students, id);
+
+  if (index === -1) {
+    return;
+  }
+
+  let s = students[index];
+
+  confirmDialog("Delete " + s.name + " (" + (s.studentId || "no Student ID") + ")? This cannot be undone.", "Delete", function () {
+    removeStudent(id);
+  });
 }
 
 // Load a saved student into the form so it can be edited
