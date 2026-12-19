@@ -732,9 +732,21 @@ function editStudent(id) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// Delete all saved College students (High School students are not touched)
+// Ask first, then delete all saved College students (the other level is not touched)
 function clearStudents() {
-  if (confirm("Delete all saved College students?")) {
+  if (students.length === 0) {
+    let result = document.getElementById("result");
+    result.innerHTML = "There are no students to delete.";
+    result.className = "warning";
+    return;
+  }
+
+  let word = "students";
+  if (students.length === 1) {
+    word = "student";
+  }
+
+  confirmDialog("Delete all " + students.length + " saved College " + word + "? This cannot be undone.", "Delete all", function () {
     if (editingId !== "") {
       clearAll();
     }
@@ -746,7 +758,7 @@ function clearStudents() {
     saveToStorage();
     refreshStudents();
     showStudents();
-  }
+  });
 }
 
 document.getElementById("gradingScale").addEventListener("change", updateScaleHint);
