@@ -258,9 +258,7 @@ function saveStudent() {
   clearAll();
   showStudents();
 
-  let result = document.getElementById("result");
-  result.innerHTML = message;
-  result.className = "passed";
+  showToast(message, "success");
 }
 
 // Clear all inputs and the result
