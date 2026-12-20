@@ -436,9 +436,14 @@ function showStudents() {
       "<td>" + finalText + "</td>" +
       "<td>" + overallText + "</td>" +
       '<td><span class="badge ' + badgeClass + '">' + s.remark + "</span></td>" +
-      '<td><button type="button" class="edit-btn">Edit</button> ' +
+      '<td><button type="button" class="view-btn">View</button> ' +
+      '<button type="button" class="edit-btn">Edit</button> ' +
       '<button type="button" class="delete-btn">Delete</button></td>';
 
+    row.querySelector(".view-btn").addEventListener("click", function () {
+      showRecordDetails(s);
+    });
+    
     row.querySelector(".edit-btn").addEventListener("click", function () {
       editStudent(s.id);
     });
