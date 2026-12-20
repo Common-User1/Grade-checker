@@ -497,6 +497,7 @@ button:disabled {
   background-color: var(--fail-bg);
 }
 
+.view-btn,
 .edit-btn,
 .delete-btn {
   min-height: var(--control-h-sm);
@@ -1029,4 +1030,42 @@ td:last-child {
 
 .toast-info {
   border-left-color: var(--primary);
+}
+
+/* ---------- Record details ---------- */
+.dialog-wide {
+  width: min(720px, calc(100% - 32px));
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+.dialog-title {
+  margin: 0 0 4px;
+}
+
+.dialog-subtitle {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+}
+
+.details-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0 0 16px;
+}
+
+.details-list dt {
+  color: var(--text-muted);
+}
+
+.details-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.details-remarks {
+  margin: 0 0 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
