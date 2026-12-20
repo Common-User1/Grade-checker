@@ -660,6 +660,8 @@ function removeStudent(id) {
   saveToStorage();
   refreshStudents();
   showStudents();
+
+  showToast("Student deleted.", "success");
 }
 
 // Ask first, then delete one student from the list
@@ -733,18 +735,17 @@ function editStudent(id) {
 // Ask first, then delete all saved College students (the other level is not touched)
 function clearStudents() {
   if (students.length === 0) {
-    let result = document.getElementById("result");
-    result.innerHTML = "There are no students to delete.";
-    result.className = "warning";
+    showToast("There are no students to delete.", "info");
     return;
   }
 
+  let count = students.length;
   let word = "students";
-  if (students.length === 1) {
+  if (count === 1) {
     word = "student";
   }
 
-  confirmDialog("Delete all " + students.length + " saved College " + word + "? This cannot be undone.", "Delete all", function () {
+  confirmDialog("Delete all " + count + " saved College " + word + "? This cannot be undone.", "Delete all", function () {
     if (editingId !== "") {
       clearAll();
     }
@@ -756,6 +757,8 @@ function clearStudents() {
     saveToStorage();
     refreshStudents();
     showStudents();
+
+    showToast(count + " " + word + " deleted.", "success");
   });
 }
 
