@@ -172,6 +172,17 @@ function makeActionButton(text, className, onClick) {
   return button;
 }
 
+// Open the page of a record with the record ready to edit
+function editRecord(record) {
+  let page = "highschool.html";
+
+  if (record.level === "college") {
+    page = "college.html";
+  }
+
+  window.location.href = page + "?edit=" + encodeURIComponent(record.id);
+}
+
 // Make one row of the Recent Grade Records table
 function makeRecentRow(record) {
   let row = document.createElement("tr");
@@ -202,16 +213,9 @@ function makeRecentRow(record) {
   }));
   actionCell.appendChild(document.createTextNode(" "));
 
-  let link = document.createElement("a");
-
-  if (record.level === "college") {
-    link.href = "college.html";
-  } else {
-    link.href = "highschool.html";
-  }
-
-  link.textContent = "Open";
-  actionCell.appendChild(link);
+  actionCell.appendChild(makeActionButton("Edit", "edit-btn", function () {
+    editRecord(record);
+  }));
   actionCell.appendChild(document.createTextNode(" "));
 
   actionCell.appendChild(makeActionButton("Delete", "delete-btn", function () {
