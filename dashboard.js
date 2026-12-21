@@ -212,9 +212,47 @@ function makeRecentRow(record) {
 
   link.textContent = "Open";
   actionCell.appendChild(link);
+  actionCell.appendChild(document.createTextNode(" "));
+
+  actionCell.appendChild(makeActionButton("Delete", "delete-btn", function () {
+    deleteRecord(record);
+  }));
+
   row.appendChild(actionCell);
 
   return row;
+}
+
+// Ask first, then delete a record
+function deleteRecord(record) {
+  let message = "Delete " + record.name + " (" + (record.studentId || "no Student ID") + ")? This cannot be undone.";
+
+  confirmDialog(message, "Delete", function () {
+    let saved = [];
+
+    try {
+      saved = loadRecords();
+    } catch (error) {
+      showToast("Saved data could not be read.", "error");
+      return;
+    }
+
+    let index = findRecordIndex(saved, record.id);
+
+    records = saved;
+
+    if (index === -1) {
+      showDashboard();
+      showToast("This record could not be found. It may have been deleted already.", "error");
+      return;
+    }
+
+    saved.splice(index, 1);
+    saveRecords(saved);
+
+    showDashboard();
+    showToast("Record deleted.", "success");
+  });
 }
 
 // Show one message in the Recent Grade Records table
