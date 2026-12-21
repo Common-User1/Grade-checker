@@ -796,3 +796,24 @@ for (let i = 0; i < sortHeadings.length; i++) {
     sortStudents(sortHeadings[i].dataset.column);
   });
 }
+
+// Open a record for editing when the page is opened from the dashboard (the address ends with ?edit=ID)
+function openEditFromAddress() {
+  let id = new URLSearchParams(window.location.search).get("edit");
+
+  if (id === null || id === "") {
+    return;
+  }
+
+  // Remove ?edit=ID from the address, so refreshing the page does not open the record again
+  window.history.replaceState({}, "", window.location.pathname);
+
+  if (findRecordIndex(students, id) === -1) {
+    showToast("That record could not be found. It may have been deleted.", "error");
+    return;
+  }
+
+  editStudent(id);
+}
+
+openEditFromAddress();
