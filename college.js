@@ -695,7 +695,7 @@ function editStudent(id) {
   let s = students[index];
 
   if (!s.subjectData || s.subjectData.length === 0 || s.subjectData[0].midterm === undefined) {
-    alert("This student was saved in an older version and cannot be edited. Please delete and add again.");
+        showToast("This student was saved in an older version and cannot be edited. Please delete and add again.", "error");
     return;
   }
 
