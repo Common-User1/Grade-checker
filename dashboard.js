@@ -22,6 +22,14 @@ function savedText(count) {
   return count + " students saved";
 }
 
+// Show the counts, the statistics, and the Recent Grade Records
+function showDashboard() {
+  document.getElementById("hsCount").textContent = savedText(countLevel(records, "highschool"));
+  document.getElementById("collegeCount").textContent = savedText(countLevel(records, "college"));
+  showStats(computeStats(records));
+  showRecent(records);
+}
+
 // Show today's date, for example "Monday, November 30, 2026"
 function showToday() {
   let today = new Date();
@@ -328,10 +336,7 @@ if (damaged) {
   showStats({ students: "-", records: "-", passed: "-", failed: "-" });
   showRecentError("Saved data could not be read.");
 } else {
-  document.getElementById("hsCount").textContent = savedText(countLevel(records, "highschool"));
-  document.getElementById("collegeCount").textContent = savedText(countLevel(records, "college"));
-  showStats(computeStats(records));
-  showRecent(records);
+  showDashboard();
 }
 
 document.getElementById("recentSearch").addEventListener("input", updateRecent);
