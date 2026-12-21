@@ -161,6 +161,17 @@ function makeCell(text) {
   return cell;
 }
 
+// Make a small button for the Action column
+function makeActionButton(text, className, onClick) {
+  let button = document.createElement("button");
+  button.type = "button";
+  button.className = className;
+  button.textContent = text;
+  button.addEventListener("click", onClick);
+
+  return button;
+}
+
 // Make one row of the Recent Grade Records table
 function makeRecentRow(record) {
   let row = document.createElement("tr");
@@ -185,6 +196,12 @@ function makeRecentRow(record) {
   row.appendChild(makeCell(formatDate(record.updatedAt)));
 
   let actionCell = document.createElement("td");
+
+  actionCell.appendChild(makeActionButton("View", "view-btn", function () {
+    showRecordDetails(record);
+  }));
+  actionCell.appendChild(document.createTextNode(" "));
+
   let link = document.createElement("a");
 
   if (record.level === "college") {
