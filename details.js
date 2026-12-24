@@ -228,16 +228,14 @@ function makeCollegeDetails(record) {
   return parts;
 }
 
-// Show all the details of a record in a dialog
-function showRecordDetails(record) {
-  let dialog = document.createElement("dialog");
-  dialog.className = "dialog dialog-wide";
-  dialog.setAttribute("aria-label", "Record details");
+// Make all the parts of the details of a record: the title, the sections, and the record information
+function makeRecordContent(record) {
+  let content = [];
 
   let title = document.createElement("h2");
   title.className = "dialog-title";
   title.textContent = record.name;
-  dialog.appendChild(title);
+  content.push(title);
 
   let level = document.createElement("p");
   level.className = "dialog-subtitle";
@@ -248,7 +246,7 @@ function showRecordDetails(record) {
     level.textContent = "High School record";
   }
 
-  dialog.appendChild(level);
+  content.push(level);
 
   let parts = [];
 
@@ -259,24 +257,39 @@ function showRecordDetails(record) {
   }
 
   for (let i = 0; i < parts.length; i++) {
-    dialog.appendChild(parts[i]);
+    content.push(parts[i]);
   }
 
   if (record.remarks) {
-    dialog.appendChild(makeDetailsHeading("Remarks"));
+    content.push(makeDetailsHeading("Remarks"));
 
     let remarks = document.createElement("p");
     remarks.className = "details-remarks";
     remarks.textContent = record.remarks;
-    dialog.appendChild(remarks);
+    content.push(remarks);
   }
 
-  dialog.appendChild(makeDetailsHeading("Record information"));
-  dialog.appendChild(makeDetailsList([
+  content.push(makeDetailsHeading("Record information"));
+  content.push(makeDetailsList([
     ["Record ID", record.id],
     ["Created", formatDateTime(record.createdAt)],
     ["Last updated", formatDateTime(record.updatedAt)]
   ]));
+
+  return content;
+}
+
+// Show all the details of a record in a dialog
+function showRecordDetails(record) {
+  let dialog = document.createElement("dialog");
+  dialog.className = "dialog dialog-wide";
+  dialog.setAttribute("aria-label", "Record details");
+
+  let content = makeRecordContent(record);
+
+  for (let i = 0; i < content.length; i++) {
+    dialog.appendChild(content[i]);
+  }
 
   let closeBtn = document.createElement("button");
   closeBtn.type = "button";
