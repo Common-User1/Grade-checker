@@ -1069,3 +1069,77 @@ td:last-child {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* ---------- Print ---------- */
+.print-area {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  body.printing {
+    background-color: #fff;
+  }
+
+  body.printing > *:not(.print-area) {
+    display: none !important;
+  }
+
+  body.printing .print-area {
+    display: block;
+    color: #000;
+    background-color: #fff;
+    font-size: 11pt;
+  }
+
+  .print-heading {
+    margin: 0 0 12pt;
+    padding-bottom: 6pt;
+    border-bottom: 1px solid #000;
+    font-weight: 600;
+  }
+
+  .print-footer {
+    margin: 16pt 0 0;
+    font-size: 9pt;
+  }
+
+  .print-area .dialog-title {
+    font-size: 18pt;
+  }
+
+  .print-area .dialog-subtitle,
+  .print-area .details-list dt {
+    color: #333;
+  }
+
+  .print-area h3 {
+    margin: 14pt 0 6pt;
+    break-after: avoid;
+  }
+
+  .print-area .table-wrap {
+    overflow: visible;
+    border: none;
+  }
+
+  .print-area table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .print-area th,
+  .print-area td {
+    padding: 4pt 8pt;
+    color: #000;
+    background-color: transparent;
+    border: 1px solid #666;
+  }
+
+  .print-area tr {
+    break-inside: avoid;
+  }
+}
