@@ -319,3 +319,43 @@ function showRecordDetails(record) {
   dialog.showModal();
   closeBtn.focus();
 }
+
+// Print the details of a record. The record is put in a print area that only shows when printing.
+function printRecord(record) {
+  // Remove an old print area, if there is one
+  let old = document.querySelector(".print-area");
+
+  if (old !== null) {
+    old.remove();
+  }
+
+  let area = document.createElement("div");
+  area.className = "print-area";
+
+  let heading = document.createElement("p");
+  heading.className = "print-heading";
+  heading.textContent = "Grade Checker - Grade Record";
+  area.appendChild(heading);
+
+  let content = makeRecordContent(record);
+
+  for (let i = 0; i < content.length; i++) {
+    area.appendChild(content[i]);
+  }
+
+  let footer = document.createElement("p");
+  footer.className = "print-footer";
+  footer.textContent = "Printed on " + formatDateTime(new Date().toISOString());
+  area.appendChild(footer);
+
+  document.body.appendChild(area);
+  document.body.classList.add("printing");
+
+  // When printing is done (or cancelled), go back to normal
+  window.addEventListener("afterprint", function () {
+    document.body.classList.remove("printing");
+    area.remove();
+  }, { once: true });
+
+  window.print();
+}
