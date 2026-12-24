@@ -291,12 +291,17 @@ function showRecordDetails(record) {
     dialog.appendChild(content[i]);
   }
 
+  let printBtn = document.createElement("button");
+  printBtn.type = "button";
+  printBtn.textContent = "Print";
+
   let closeBtn = document.createElement("button");
   closeBtn.type = "button";
   closeBtn.textContent = "Close";
 
   let actions = document.createElement("div");
   actions.className = "dialog-actions";
+  actions.appendChild(printBtn);
   actions.appendChild(closeBtn);
   dialog.appendChild(actions);
 
@@ -310,6 +315,10 @@ function showRecordDetails(record) {
     if (event.target === dialog) {
       dialog.close();
     }
+  });
+
+    printBtn.addEventListener("click", function () {
+    printRecord(record);
   });
 
   closeBtn.addEventListener("click", function () {
