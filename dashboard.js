@@ -221,6 +221,7 @@ function editRecord(record) {
 function makeRecentRow(record) {
   let row = document.createElement("tr");
 
+  row.appendChild(makeCell(record.studentId || "-"));
   row.appendChild(makeCell(record.name));
   row.appendChild(makeCell(levelName(record.level)));
   row.appendChild(makeCell(averageText(record)));
@@ -301,7 +302,7 @@ function showRecentMessage(text) {
   let row = document.createElement("tr");
   let cell = document.createElement("td");
 
-  cell.colSpan = 6;
+  cell.colSpan = 7;
   cell.className = "empty-message";
   cell.textContent = text;
 
