@@ -468,6 +468,31 @@ function clearStudents() {
   });
 }
 
+// Download all saved High School students as a CSV file
+function exportStudents() {
+  if (students.length === 0) {
+    showToast("There are no students to export.", "info");
+    return;
+  }
+
+  let rows = [["Student ID", "Full Name", "Grade Level", "Section", "School Year", "Subjects (final grade)", "General Average", "Remark", "Honors", "Remarks", "Date Created", "Last Updated"]];
+
+  for (let i = 0; i < students.length; i++) {
+    let s = students[i];
+
+    rows.push([s.studentId, s.name, s.gradeLevel, s.section, s.schoolYear, s.subjects, s.average, s.remark, s.honors, s.remarks, s.createdAt, s.updatedAt]);
+  }
+
+  downloadCsv("highschool-records-" + todayText() + ".csv", rows);
+
+  let word = "records";
+  if (students.length === 1) {
+    word = "record";
+  }
+
+  showToast("Exported " + students.length + " " + word + ".", "success");
+}
+
 // Load a saved student into the form so it can be edited
 function editStudent(id) {
   let index = findRecordIndex(students, id);
@@ -557,6 +582,7 @@ document.getElementById("addSubjectBtn").addEventListener("click", addSubjectRow
 document.getElementById("checkBtn").addEventListener("click", checkGrades);
 document.getElementById("saveBtn").addEventListener("click", saveStudent);
 document.getElementById("clearBtn").addEventListener("click", clearAll);
+document.getElementById("exportBtn").addEventListener("click", exportStudents);
 document.getElementById("clearStudentsBtn").addEventListener("click", clearStudents);
 document.getElementById("cancelEditBtn").addEventListener("click", clearAll);
 document.getElementById("searchBox").addEventListener("input", showStudents);
