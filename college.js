@@ -684,6 +684,50 @@ function deleteStudent(id) {
   });
 }
 
+// Add up the units of the subjects of a student. Gives "" if the units are not saved.
+function totalUnitsOf(student) {
+  if (!Array.isArray(student.subjectData)) {
+    return "";
+  }
+
+  let total = 0;
+
+  for (let i = 0; i < student.subjectData.length; i++) {
+    if (student.subjectData[i].units === undefined) {
+      return "";
+    }
+
+    total = total + Number(student.subjectData[i].units);
+  }
+
+  return roundTwo(total);
+}
+
+// Download all saved College students as a CSV file
+function exportStudents() {
+  if (students.length === 0) {
+    showToast("There are no students to export.", "info");
+    return;
+  }
+
+  let rows = [["Student ID", "Full Name", "Course / Program", "Year Level", "Section", "School Year", "Semester", "Grading System", "Subjects", "Total Units", "Midterm GWA", "Final Term GWA", "Overall GWA", "Equivalent (1.0 to 5.0)", "Remark", "Remarks", "Date Created", "Last Updated"]];
+
+  for (let i = 0; i < students.length; i++) {
+    let s = students[i];
+
+    rows.push([s.studentId, s.name, s.course, s.yearLevel, s.section, s.schoolYear, s.semester, GRADING_SCALES[scaleOf(s)].name, s.subjects, totalUnitsOf(s), s.midtermGwa, s.finalGwa, s.average, s.equivalent, s.remark, s.remarks, s.createdAt, s.updatedAt]);
+  }
+
+  downloadCsv("college-records-" + todayText() + ".csv", rows);
+
+  let word = "records";
+  if (students.length === 1) {
+    word = "record";
+  }
+
+  showToast("Exported " + students.length + " " + word + ".", "success");
+}
+
 // Load a saved student into the form so it can be edited
 function editStudent(id) {
   let index = findRecordIndex(students, id);
@@ -784,6 +828,7 @@ loadFromStorage();
 showStudents();
 updateScaleHint();
 
+document.getElementById("exportBtn").addEventListener("click", exportStudents);
 document.getElementById("clearStudentsBtn").addEventListener("click", clearStudents);
 document.getElementById("cancelEditBtn").addEventListener("click", clearAll);
 document.getElementById("searchBox").addEventListener("input", showStudents);
