@@ -328,11 +328,12 @@ function getMatchingRecords(records) {
   let sort = document.getElementById("recentSort").value;
 
   let matches = records.filter(function (record) {
-    let nameMatches = String(record.name).toLowerCase().includes(search);
+    let studentId = String(record.studentId || "").toLowerCase();
+    let searchMatches = String(record.name).toLowerCase().includes(search) || studentId.includes(search);
     let levelMatches = level === "all" || record.level === level;
     let statusMatches = status === "all" || record.remark === status;
 
-    return nameMatches && levelMatches && statusMatches;
+    return searchMatches && levelMatches && statusMatches;
   });
 
   matches.sort(function (a, b) {
