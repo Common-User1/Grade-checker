@@ -30,6 +30,40 @@ function showDashboard() {
   showRecent(records);
 }
 
+// Get the grade level or the course of a record, for the CSV file
+function programText(record) {
+  if (record.level === "college") {
+    return record.course;
+  }
+
+  return "Grade " + record.gradeLevel;
+}
+
+// Download all saved records (High School and College) as one CSV file
+function exportAllRecords() {
+  if (records.length === 0) {
+    showToast("There are no records to export.", "info");
+    return;
+  }
+
+  let rows = [["Level", "Student ID", "Full Name", "Grade or Course", "Year Level", "Section", "School Year", "Semester", "Average or GWA", "Equivalent (1.0 to 5.0)", "Remark", "Honors", "Remarks", "Date Created", "Last Updated"]];
+
+  for (let i = 0; i < records.length; i++) {
+    let r = records[i];
+
+    rows.push([levelName(r.level), r.studentId, r.name, programText(r), r.yearLevel, r.section, r.schoolYear, r.semester, r.average, r.equivalent, r.remark, r.honors, r.remarks, r.createdAt, r.updatedAt]);
+  }
+
+  downloadCsv("all-records-" + todayText() + ".csv", rows);
+
+  let word = "records";
+  if (records.length === 1) {
+    word = "record";
+  }
+
+  showToast("Exported " + records.length + " " + word + ".", "success");
+}
+
 // Show today's date, for example "Monday, November 30, 2026"
 function showToday() {
   let today = new Date();
@@ -403,3 +437,4 @@ document.getElementById("recentLevel").addEventListener("change", updateRecent);
 document.getElementById("recentStatus").addEventListener("change", updateRecent);
 document.getElementById("recentSort").addEventListener("change", updateRecent);
 document.getElementById("showMoreBtn").addEventListener("click", showMore);
+document.getElementById("exportAllBtn").addEventListener("click", exportAllRecords);
