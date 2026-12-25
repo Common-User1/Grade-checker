@@ -1151,3 +1151,7 @@ td:last-child {
   gap: 8px;
   margin-top: 16px;
 }
+
+#recentTable td:first-child {
+  white-space: nowrap;
+}
