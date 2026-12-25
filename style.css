@@ -1143,3 +1143,11 @@ td:last-child {
     break-inside: avoid;
   }
 }
+
+/* ---------- Table actions ---------- */
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
